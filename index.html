@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CCMV | Cockpit & Gestão de Frotas</title>
+  <title>CCMV | Cockpit & Gestão Veicular</title>
   
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310B981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 22h12'/%3E%3Cpath d='M4 9h10v13H4z'/%3E%3Cpath d='M6 5h6v4H6z'/%3E%3Cpath d='M14 12h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2'/%3E%3Cpath d='M18 10c0-2.5 1-4 3-4'/%3E%3Cpath d='M21 6v3'/%3E%3C/svg%3E">
   
@@ -94,6 +94,10 @@
       background: #FFFFFF;
       box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
     }
+    .vw-seg.lit-ev {
+      background: #00C8FF;
+      box-shadow: 0 0 8px rgba(0, 200, 255, 0.9);
+    }
     .vw-seg.reserva {
       background: #EF4444;
       box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
@@ -117,7 +121,7 @@
             <h1 class="text-base font-extrabold tracking-tight">CCMV</h1>
             <span id="badgeCarro" class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-nivus max-w-[130px] truncate">Nivus Highline</span>
           </div>
-          <p class="text-[9px] text-slate-400 hidden sm:block">Calculadora de Consumo Médio Veicular</p>
+          <p class="text-[9px] text-slate-400 hidden sm:block">Calculadora de Consumo & Decisão Veicular</p>
         </div>
       </div>
 
@@ -133,14 +137,17 @@
       </div>
     </div>
 
-    <!-- Navegação -->
+    <!-- Navegação (3 Abas) -->
     <div class="max-w-5xl mx-auto mt-2">
-      <div class="glass p-1 flex rounded-xl text-xs font-bold">
-        <button onclick="trocarAba('cockpit')" id="tabCockpit" class="flex-1 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold cursor-pointer transition-colors">
+      <div class="glass p-1 grid grid-cols-3 gap-1 rounded-xl text-[11px] sm:text-xs font-bold">
+        <button onclick="trocarAba('cockpit')" id="tabCockpit" class="py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold cursor-pointer transition-colors">
           📊 Cockpit
         </button>
-        <button onclick="trocarAba('aluguel')" id="tabAluguel" class="flex-1 py-1.5 rounded-lg text-slate-400 font-bold hover:text-white cursor-pointer transition-colors">
-          🚘 Aluguel & Franquia
+        <button onclick="trocarAba('aluguel')" id="tabAluguel" class="py-1.5 rounded-lg text-slate-400 font-bold hover:text-white cursor-pointer transition-colors">
+          🚘 Veículo
+        </button>
+        <button onclick="trocarAba('comparar')" id="tabComparar" class="py-1.5 rounded-lg text-slate-400 font-bold hover:text-white cursor-pointer transition-colors">
+          ⚖️ Comparar
         </button>
       </div>
     </div>
@@ -153,16 +160,16 @@
     <!-- ============================== -->
     <div id="viewCockpit" class="space-y-4">
       
-      <!-- Banner do Aluguel com Ciclo Atual -->
+      <!-- Banner do Veículo -->
       <div onclick="trocarAba('aluguel')" class="glass p-3.5 border-cyan-500/20 bg-cyan-500/[0.02] cursor-pointer">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
           <div>
             <div class="flex flex-wrap items-center gap-1.5">
               <h2 id="bannerCarro" class="text-xs sm:text-sm font-bold text-white">Veículo: Nivus Highline 1.0</h2>
               <span id="bannerCicloBadge" class="px-2 py-0.5 rounded badge-nivus text-[9px] font-bold font-num">Mês 1/1</span>
-              <span class="px-2 py-0.5 rounded bg-white/10 text-[9px] font-bold text-cyan-300">✏️ Contrato</span>
+              <span class="px-2 py-0.5 rounded bg-white/10 text-[9px] font-bold text-cyan-300">✏️ Configurar</span>
             </div>
-            <p id="bannerSub" class="text-[10px] text-slate-400 font-num mt-0.5">Carregando projeção...</p>
+            <p id="bannerSub" class="text-[10px] text-slate-400 font-num mt-0.5">Carregando dados...</p>
           </div>
           <div class="grid grid-cols-3 gap-2 w-full sm:w-auto text-right font-num">
             <div class="p-1.5 rounded bg-black/20 border border-white/5">
@@ -181,18 +188,18 @@
         </div>
       </div>
 
-      <!-- Cluster VW (8 Segmentos + Mistura do Tanque + Custo p/ Encher) -->
+      <!-- Cluster Digital (Combustível ou Bateria EV) -->
       <div class="vw-cluster p-4 sm:p-5 text-white">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
           <div>
             <div class="flex items-center space-x-2">
-              <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Marcador Digital VW</span>
+              <span id="clusterTitulo" class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Marcador Digital VW</span>
               <span id="badgeMistura" class="text-[9px] font-num font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 🧪 100% Etanol
               </span>
             </div>
             <p class="text-xs text-slate-300 font-num mt-1">
-              Tanque: <b id="clusterLitros" class="text-white text-sm">50.0 L</b> (<span id="clusterPct" class="text-cyan-400">100%</span>) • Autonomia: <b id="clusterAuto" class="text-emerald-400 text-sm">~450 km</b> • <span class="text-slate-400">P/ Encher: <b id="clusterCustoEncher" class="text-amber-300">R$ 0,00</b></span>
+              <span id="clusterLabelNivel">Tanque</span>: <b id="clusterLitros" class="text-white text-sm">50.0 L</b> (<span id="clusterPct" class="text-cyan-400">100%</span>) • Autonomia: <b id="clusterAuto" class="text-emerald-400 text-sm">~450 km</b> • <span class="text-slate-400"><span id="clusterLabelEncher">P/ Encher</span>: <b id="clusterCustoEncher" class="text-amber-300">R$ 0,00</b></span>
             </p>
           </div>
           <button onclick="toggleModal('modalCalibrar', true)" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold font-num border border-white/15 cursor-pointer">
@@ -218,7 +225,7 @@
             <span class="w-6 text-center">1/2</span>
             <span class="w-3 text-center text-slate-400 font-light">|</span>
             <div class="flex items-center space-x-1">
-              <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-1V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v16H4v2h16v-2h-1V7a2 2 0 0 1 2-2V4a1 1 0 0 0-2-1zm-4 4H9V5h6v4zm4 0h-2V7h2v2z"/></svg>
+              <span id="clusterIconeFim">⛽</span>
               <span class="text-[8px] text-white">▶</span>
               <span>1</span>
             </div>
@@ -230,22 +237,22 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div class="glass p-3.5">
           <div class="flex justify-between items-center text-[9px] uppercase font-bold text-slate-400">
-            <span>Média Real</span>
-            <span id="badgeStatusMedia" class="px-1.5 py-0.2 rounded font-num text-[8px] badge-nivus">Padrão VW</span>
+            <span id="kpiLabelMedia">Média Real</span>
+            <span id="badgeStatusMedia" class="px-1.5 py-0.2 rounded font-num text-[8px] badge-nivus">Padrão</span>
           </div>
           <h3 id="kpiKmL" class="text-2xl font-extrabold font-num text-nivus mt-1">--</h3>
-          <p id="kpiL100" class="text-[10px] text-slate-400 font-num">Meta VW: 9.0 km/l</p>
+          <p id="kpiL100" class="text-[10px] text-slate-400 font-num">Meta: 9.0 km/l</p>
         </div>
 
         <div class="glass p-3.5">
           <span class="text-[9px] uppercase font-bold text-slate-400 block">Odômetro Atual</span>
           <h3 id="kpiOdometro" class="text-2xl font-extrabold font-num text-white mt-1">--</h3>
-          <p id="kpiKmContrato" class="text-[10px] text-emerald-400 font-num font-bold">0 km no contrato</p>
+          <p id="kpiKmContrato" class="text-[10px] text-emerald-400 font-num font-bold">0 km acumulados</p>
         </div>
 
         <div class="glass p-3.5">
           <div class="flex justify-between items-center text-[9px] uppercase font-bold text-slate-400">
-            <span>Gasto no Ciclo</span>
+            <span id="kpiLabelGasto">Gasto no Ciclo</span>
             <span id="badgeCicloGasto" class="text-[8px] text-cyan-400 font-num">30D</span>
           </div>
           <div class="flex items-baseline space-x-1 mt-1">
@@ -265,14 +272,14 @@
         </div>
       </div>
 
-      <!-- Lançamento & Flex -->
+      <!-- Lançamento & Decisor Flex -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         <div class="lg:col-span-7 glass p-4 sm:p-5">
           <div class="flex items-center justify-between pb-3 border-b border-white/10">
             <div class="flex p-0.5 rounded-lg bg-black/30 border border-white/5 text-[11px] font-bold">
               <button type="button" id="btnModoAbastecer" onclick="setModoForm('abastecer')" class="px-3 py-1 rounded bg-white text-slate-900 shadow cursor-pointer transition-all">
-                ⛽ Abastecer
+                ⛽ Abastecer / Carga
               </button>
               <button type="button" id="btnModoCheckin" onclick="setModoForm('checkin')" class="px-3 py-1 rounded text-slate-400 cursor-pointer transition-all">
                 📍 KM Diário
@@ -290,19 +297,20 @@
             <div id="secaoCamposAbastecimento" class="space-y-3">
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Combustível</label>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fonte / Combustível</label>
                   <select id="inComb" class="c-input w-full px-2.5 py-2 text-xs font-bold">
                     <option value="Etanol">Etanol</option>
                     <option value="Gasolina">Gasolina</option>
+                    <option value="Energia (kWh)">⚡ Energia (kWh)</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Litros Colocados</label>
+                  <label id="lblInLitros" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Litros Colocados</label>
                   <input type="number" id="inLitros" step="0.01" placeholder="Ex: 35.00" class="c-input w-full px-2.5 py-2 text-xs font-num font-bold">
                 </div>
                 <div>
                   <div class="flex justify-between items-center mb-1">
-                    <label class="text-[10px] font-bold uppercase text-slate-400">Preço/Litro (R$)</label>
+                    <label id="lblInPreco" class="text-[10px] font-bold uppercase text-slate-400">Preço/Litro (R$)</label>
                     <span class="text-[8px] text-cyan-400 font-bold font-num">Auto ⇄</span>
                   </div>
                   <input type="number" id="inPreco" step="0.001" placeholder="Ex: 4.61" class="c-input w-full px-2.5 py-2 text-xs font-num font-bold">
@@ -318,13 +326,13 @@
 
               <label class="flex items-center space-x-2 text-[11px] text-slate-300 cursor-pointer select-none pt-0.5">
                 <input type="checkbox" id="chkTanqueCheio" checked class="rounded border-white/20 bg-black/40 text-cyan-400 focus:ring-0">
-                <span>Completei o tanque até o automático (8/8 barras)</span>
+                <span id="lblChkCheio">Completei o tanque até o automático (8/8 barras)</span>
               </label>
 
               <div class="grid grid-cols-3 gap-1.5 p-2 rounded-lg bg-black/30 border border-white/5 text-center font-num text-[10px]">
                 <div><span class="text-[8px] text-slate-400 block uppercase">Distância</span><b id="prevKm" class="text-white">0 km</b></div>
-                <div><span class="text-[8px] text-slate-400 block uppercase">Custo/L</span><b id="prevPrecoL" class="text-white">R$ 0,00</b></div>
-                <div><span class="text-[8px] text-slate-400 block uppercase">Nova Mistura</span><b id="prevMistura" class="text-cyan-400">100% Eta</b></div>
+                <div><span id="lblPrevUnit" class="text-[8px] text-slate-400 block uppercase">Custo/L</span><b id="prevPrecoL" class="text-white">R$ 0,00</b></div>
+                <div><span class="text-[8px] text-slate-400 block uppercase">Mistura / Fonte</span><b id="prevMistura" class="text-cyan-400">100% Eta</b></div>
               </div>
             </div>
 
@@ -338,16 +346,16 @@
           <div>
             <div class="flex items-center justify-between pb-3 border-b border-white/10">
               <h2 class="text-xs sm:text-sm font-bold">Decisor Flex (Bomba)</h2>
-              <span class="text-[8px] font-num font-bold px-1.5 py-0.5 rounded bg-white/10">PARIDADE VW</span>
+              <span class="text-[8px] font-num font-bold px-1.5 py-0.5 rounded bg-white/10">PARIDADE 70%</span>
             </div>
             <div class="grid grid-cols-2 gap-2 mt-3">
               <div>
                 <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Gasolina (R$)</label>
-                <input type="number" id="flexGas" step="0.01" placeholder="5.89" oninput="calcularFlex()" class="c-input w-full px-2.5 py-2 text-xs font-num font-bold">
+                <input type="number" id="flexGas" step="0.01" placeholder="6.19" oninput="calcularFlex()" class="c-input w-full px-2.5 py-2 text-xs font-num font-bold">
               </div>
               <div>
                 <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Etanol (R$)</label>
-                <input type="number" id="flexEta" step="0.01" placeholder="3.89" oninput="calcularFlex()" class="c-input w-full px-2.5 py-2 text-xs font-num font-bold">
+                <input type="number" id="flexEta" step="0.01" placeholder="4.49" oninput="calcularFlex()" class="c-input w-full px-2.5 py-2 text-xs font-num font-bold">
               </div>
             </div>
             <div id="boxFlex" class="mt-3 p-3 rounded-xl border border-white/10 bg-black/20 text-center">
@@ -356,7 +364,7 @@
               <p id="txtFlexRatio" class="text-[9px] font-num text-slate-400 mt-0.5">Paridade: -- (Limite TSI: 70,3%)</p>
             </div>
           </div>
-          <p class="text-[8px] text-slate-400 text-center mt-3">*No Nivus 200 TSI (9,0 km/l Eta vs 12,8 km/l Gas), a paridade exata é 70,3%.</p>
+          <p class="text-[8px] text-slate-400 text-center mt-3">*Quer comparar Gasolina vs Etanol vs Energia Elétrica? Abra a aba ⚖️ Comparar.</p>
         </div>
       </div>
 
@@ -364,15 +372,15 @@
       <div class="glass p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-xs sm:text-sm font-bold" id="tituloGrafico">Telemetria: Eficiência Real vs. Padrão VW</h2>
+            <h2 class="text-xs sm:text-sm font-bold" id="tituloGrafico">Telemetria: Eficiência Real vs. Referência</h2>
             <p class="text-[10px] text-slate-400" id="subtituloGrafico">Linha Azul (Seu Carro) comparada à Meta da Montadora (Tracejada) e KMs rodados</p>
           </div>
           <div class="flex p-0.5 rounded-lg bg-black/30 border border-white/10 text-[10px] font-bold self-start sm:self-auto">
             <button type="button" id="btnGrafEficiencia" onclick="alternarModoGrafico('eficiencia')" class="px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer">
-              ⚡ Eficiência KM/L
+              ⚡ Eficiência
             </button>
             <button type="button" id="btnGrafFranquia" onclick="alternarModoGrafico('franquia')" class="px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer">
-              🎯 Curva Franquia
+              🎯 Curva KM
             </button>
           </div>
         </div>
@@ -399,10 +407,10 @@
                 <th class="py-2.5 px-3">Data</th>
                 <th class="py-2.5 px-3">Odômetro</th>
                 <th class="py-2.5 px-3">Delta</th>
-                <th class="py-2.5 px-3">Tipo</th>
-                <th class="py-2.5 px-3">Litros</th>
+                <th class="py-2.5 px-3">Fonte</th>
+                <th class="py-2.5 px-3">Vol / kWh</th>
                 <th class="py-2.5 px-3">Valor</th>
-                <th class="py-2.5 px-3">KM/L</th>
+                <th class="py-2.5 px-3">Média</th>
                 <th class="py-2.5 px-3 text-center">Ação</th>
               </tr>
             </thead>
@@ -415,35 +423,35 @@
     </div>
 
     <!-- ============================== -->
-    <!-- ABA 2: ALUGUEL & FRANQUIA      -->
+    <!-- ABA 2: VEÍCULO & CONTRATO      -->
     <!-- ============================== -->
     <div id="viewAluguel" class="space-y-4 hidden">
       
-      <!-- 4 KPIs da Franquia -->
+      <!-- 4 KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         <div class="glass p-3.5">
-          <span class="text-[9px] font-bold uppercase text-cyan-400 block">Cota/Dia (Ciclo)</span>
+          <span id="hudLbl1" class="text-[9px] font-bold uppercase text-cyan-400 block">Cota/Dia (Ciclo)</span>
           <h3 id="hudCotaDia" class="text-2xl font-extrabold font-num text-cyan-400 mt-1">--</h3>
           <p id="hudCotaTotalSub" class="text-[9px] text-slate-400">km por dia permitidos</p>
         </div>
         <div class="glass p-3.5">
-          <span class="text-[9px] font-bold uppercase text-emerald-400 block">Saldo Total Franquia</span>
+          <span id="hudLbl2" class="text-[9px] font-bold uppercase text-emerald-400 block">Saldo Total Franquia</span>
           <h3 id="hudSaldo" class="text-2xl font-extrabold font-num text-emerald-400 mt-1">--</h3>
           <p id="hudTotalFranquia" class="text-[9px] font-bold text-slate-400">Total: -- km</p>
         </div>
         <div class="glass p-3.5">
-          <span class="text-[9px] font-bold uppercase text-slate-400 block">Ritmo Médio</span>
+          <span id="hudLbl3" class="text-[9px] font-bold uppercase text-slate-400 block">Ritmo Médio</span>
           <h3 id="hudRitmo" class="text-2xl font-extrabold font-num text-white mt-1">0</h3>
           <p id="hudProjecao" class="text-[9px] text-emerald-400 font-bold">Projeção: -- km</p>
         </div>
         <div class="glass p-3.5">
-          <span class="text-[9px] font-bold uppercase text-slate-400 block">Dias Restantes</span>
+          <span id="hudLbl4" class="text-[9px] font-bold uppercase text-slate-400 block">Dias Restantes</span>
           <h3 id="hudDias" class="text-2xl font-extrabold font-num text-white mt-1">--</h3>
           <p id="hudDataFim" class="text-[9px] text-slate-400">Devolução: --/--/----</p>
         </div>
       </div>
 
-      <!-- Painel de Ciclo Mensal Automático (30 dias completos) -->
+      <!-- Painel de Ciclo Mensal -->
       <div id="cardCicloMensal" class="glass p-4 border-emerald-500/20 bg-emerald-500/[0.02] space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -464,12 +472,12 @@
         </div>
       </div>
 
-      <!-- Ações Rápidas do Contrato -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <!-- Ações Rápidas do Contrato (Ocultas quando Carro Próprio) -->
+      <div id="acoesLocadora" class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="glass p-4 border-emerald-500/25 bg-emerald-500/[0.03] flex flex-col justify-between gap-3">
           <div>
             <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5"><span>📅</span> Renovar ou Estender Prazo (Mesmo Carro)</h3>
-            <p class="text-[10px] text-slate-400 mt-0.5">Adicione +1 mês (+30 dias e franquia) ou diárias extras sem perder o histórico e sem trocar de veículo.</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Adicione +1 mês (+30 dias e franquia) ou diárias extras sem perder o histórico.</p>
           </div>
           <button onclick="abrirModalRenovar()" class="w-full px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs font-num cursor-pointer transition-colors">
             + Renovar Mês ou Diárias
@@ -479,7 +487,7 @@
         <div class="glass p-4 border-cyan-500/20 bg-cyan-500/[0.02] flex flex-col justify-between gap-3">
           <div>
             <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5"><span>🔄</span> Trocou de Carro na Locadora?</h3>
-            <p class="text-[10px] text-slate-400 mt-0.5">Transfira o contrato vigente para o novo carro mantendo datas, ciclos e acumulando os KM rodados.</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Transfira o contrato vigente para o novo carro acumulando os KM rodados.</p>
           </div>
           <button onclick="toggleModal('modalTroca', true)" class="w-full px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs font-num cursor-pointer transition-colors">
             Registrar Troca de Veículo
@@ -496,11 +504,14 @@
         <div id="listaRenovacoes" class="space-y-1.5 text-[11px] font-num"></div>
       </div>
 
-      <!-- Formulário de Edição Completa do Contrato -->
+      <!-- Formulário de Edição do Veículo & Modalidade -->
       <div class="glass p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-xs sm:text-sm font-bold">Editar Veículo Atual & Contrato</h3>
+          <h3 class="text-xs sm:text-sm font-bold">Configuração do Veículo Atual</h3>
           <div class="flex p-0.5 rounded-lg bg-black/30 border border-white/10 text-[10px] font-bold">
+            <button type="button" id="btnTipoProprio" onclick="setTipoContratoForm('proprio')" class="px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer">
+              🏠 Próprio
+            </button>
             <button type="button" id="btnTipoMensal" onclick="setTipoContratoForm('mensal')" class="px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer">
               📆 Mensal (30d)
             </button>
@@ -512,13 +523,38 @@
 
         <form onsubmit="salvarConfigAluguel(event)" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Carro</label><input type="text" id="cfgCarro" required class="c-input w-full px-2.5 py-1.5 text-xs font-bold"></div>
-            <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Tanque (L)</label><input type="number" id="cfgTanque" required class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold"></div>
+            <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Modelo do Carro</label><input type="text" id="cfgCarro" required class="c-input w-full px-2.5 py-1.5 text-xs font-bold"></div>
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-cyan-400 mb-1">Motorização</label>
+              <select id="cfgPropulsao" onchange="atualizarCamposPropulsao()" class="c-input w-full px-2.5 py-1.5 text-xs font-bold">
+                <option value="flex">⛽ Flex (Combustão)</option>
+                <option value="hev">🔋 Híbrido HEV (Sem tomada)</option>
+                <option value="hibrido">🔌 Híbrido Plug-in Flex</option>
+                <option value="eletrico">⚡ 100% Elétrico (EV)</option>
+              </select>
+            </div>
             <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Placa</label><input type="text" id="cfgPlaca" class="c-input w-full px-2.5 py-1.5 text-xs font-num"></div>
-            
-            <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Odo Retirada</label><input type="number" id="cfgOdoIni" required class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold"></div>
-            <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Data Início</label><input type="date" id="cfgDataIni" required oninput="recalcularDatasFormContrato()" class="c-input w-full px-2.5 py-1.5 text-xs font-num"></div>
-            
+
+            <div id="wrapCfgTanque"><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Tanque (Litros)</label><input type="number" id="cfgTanque" step="0.5" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold"></div>
+            <div id="wrapCfgBateria" class="hidden"><label class="block text-[9px] font-bold uppercase text-cyan-400 mb-1">Bateria (kWh)</label><input type="number" id="cfgBateria" step="0.1" value="44.1" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold"></div>
+            <div><label id="lblCfgOdoIni" class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Odo Inicial / Retirada</label><input type="number" id="cfgOdoIni" required class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold"></div>
+
+            <!-- Custos Fixos (Carro Próprio) -->
+            <div class="campo-proprio hidden">
+              <label class="block text-[9px] font-bold uppercase text-emerald-400 mb-1">Seguro Anual (R$)</label>
+              <input type="number" id="cfgSeguroAno" min="0" value="5200" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+            </div>
+            <div class="campo-proprio hidden">
+              <label class="block text-[9px] font-bold uppercase text-emerald-400 mb-1">IPVA + Licenc. Anual (R$)</label>
+              <input type="number" id="cfgIpvaAno" min="0" value="135" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+            </div>
+            <div class="campo-proprio hidden">
+              <label class="block text-[9px] font-bold uppercase text-emerald-400 mb-1">Manutenção/Revisão Anual (R$)</label>
+              <input type="number" id="cfgManutAno" min="0" value="1200" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+            </div>
+
+            <!-- Campos de Aluguel -->
+            <div class="campo-aluguel"><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Data Início</label><input type="date" id="cfgDataIni" oninput="recalcularDatasFormContrato()" class="c-input w-full px-2.5 py-1.5 text-xs font-num"></div>
             <div class="campo-mensal">
               <label class="block text-[9px] font-bold uppercase text-cyan-400 mb-1">Duração (Meses de 30d)</label>
               <input type="number" id="cfgMeses" min="1" max="36" value="1" oninput="recalcularDatasFormContrato()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
@@ -531,30 +567,28 @@
               <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Dias Extras / Prorrogação</label>
               <input type="number" id="cfgDiasExtras" min="0" value="0" oninput="recalcularDatasFormContrato()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
             </div>
-
             <div class="campo-diario hidden">
               <label class="block text-[9px] font-bold uppercase text-cyan-400 mb-1">Quantidade de Diárias</label>
               <input type="number" id="cfgDiasDiario" min="1" value="5" oninput="recalcularDatasFormContrato()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
             </div>
-
-            <div>
+            <div class="campo-aluguel">
               <div class="flex justify-between items-center mb-1">
                 <label class="text-[9px] font-bold uppercase text-slate-400">Data Devolução</label>
                 <span class="text-[8px] text-emerald-400 font-num font-bold">Auto ⇄</span>
               </div>
-              <input type="date" id="cfgDataFim" required oninput="sincronizarPorDataFimManual()" class="c-input w-full px-2.5 py-1.5 text-xs font-num">
+              <input type="date" id="cfgDataFim" oninput="sincronizarPorDataFimManual()" class="c-input w-full px-2.5 py-1.5 text-xs font-num">
             </div>
-            <div>
+            <div class="campo-aluguel">
               <div class="flex justify-between items-center mb-1">
                 <label class="text-[9px] font-bold uppercase text-slate-400">Franquia Total (KM)</label>
                 <span class="text-[8px] text-emerald-400 font-num font-bold">Auto</span>
               </div>
-              <input type="number" id="cfgFranquia" required class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+              <input type="number" id="cfgFranquia" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
             </div>
-            <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">KM Carros Anteriores</label><input type="number" id="cfgKmAnt" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold"></div>
+            <div class="campo-aluguel"><label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">KM Carros Anteriores</label><input type="number" id="cfgKmAnt" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold"></div>
           </div>
 
-          <label class="flex items-center space-x-2 text-[11px] text-slate-300 cursor-pointer select-none pt-1">
+          <label class="campo-aluguel flex items-center space-x-2 text-[11px] text-slate-300 cursor-pointer select-none pt-1">
             <input type="checkbox" id="cfgKmLivre" onchange="toggleKmLivreForm()" class="rounded border-white/20 bg-black/40 text-cyan-400 focus:ring-0">
             <span>Este aluguel possui <b>KM Livre (∞)</b> sem limite de franquia</span>
           </label>
@@ -565,6 +599,246 @@
             </button>
           </div>
         </form>
+      </div>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- ABA 3: COMPARADOR DE CARROS & DECISOR FINANCEIRO  -->
+    <!-- ================================================= -->
+    <div id="viewComparar" class="space-y-4 hidden">
+
+      <!-- 1. Parâmetros do Seu Uso & Tarifas (Brasília/DF) -->
+      <div class="glass p-4 sm:p-5 border-cyan-500/20 bg-cyan-500/[0.02] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-white">⚡ Seu Perfil de Rodagem & Tarifas</h2>
+            <p class="text-[10px] text-slate-400">Ajuste os preços de bomba/energia e seu KM mensal — todos os 7 carros recalculam na hora.</p>
+          </div>
+          <button type="button" onclick="puxarKmRealParaComparador()" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-[10px] font-bold font-num cursor-pointer">
+            🔄 Puxar meu KM/mês real
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div>
+            <label class="block text-[9px] font-bold uppercase text-cyan-400 mb-1">KM que rodo / Mês</label>
+            <input type="number" id="cmpKmMes" step="50" value="2000" oninput="salvarERenderComparador()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Gasolina (R$/L)</label>
+            <input type="number" id="cmpGas" step="0.01" value="6.19" oninput="salvarERenderComparador()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Etanol (R$/L)</label>
+            <input type="number" id="cmpEta" step="0.01" value="4.49" oninput="salvarERenderComparador()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div>
+            <label class="block text-[9px] font-bold uppercase text-emerald-400 mb-1">Energia DF (R$/kWh)</label>
+            <input type="number" id="cmpKwh" step="0.01" value="1.14" oninput="salvarERenderComparador()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div class="col-span-2 lg:col-span-1">
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-[9px] font-bold uppercase text-slate-400">Meta EV (Plug-in)</label>
+              <span id="lblCmpPctEv" class="text-[10px] font-num font-bold text-cyan-400">70%</span>
+            </div>
+            <input type="range" id="cmpPctEv" min="0" max="100" step="5" value="70" oninput="salvarERenderComparador()" class="w-full accent-cyan-400 cursor-pointer mt-1">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[10px]">
+          <label class="flex items-center space-x-2 text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="cmpIsencaoDf" checked onchange="salvarERenderComparador()" class="rounded border-white/20 bg-black/40 text-emerald-400 focus:ring-0">
+            <span>Aplicar <b>Isenção IPVA DF (0%)</b> p/ Elétrico e Híbridos (HEV e Plug-in comprados no DF até 12/2027)</span>
+          </label>
+          <span id="cmpKmDiaInfo" class="font-num text-slate-400">Média: ~67 km/dia</span>
+        </div>
+      </div>
+
+      <!-- 2. Comparativo dos 7 Carros -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-white">🏁 Comparativo: Energia + Custos Fixos Mensais</h2>
+            <p class="text-[10px] text-slate-400">Toque em <b>Simular</b> para jogar no decisor abaixo ou em ✏️ para alterar valores negociados.</p>
+          </div>
+          <button type="button" onclick="resetarPresetsCarros()" class="text-[9px] text-slate-400 hover:text-white underline font-num cursor-pointer">
+            Restaurar tabela
+          </button>
+        </div>
+
+        <div id="gridCarrosComparar" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Gráfico Comparativo de Custo Mensal -->
+      <div class="glass p-4 sm:p-5">
+        <h2 class="text-xs sm:text-sm font-bold mb-1">Custo Mensal p/ Rodar (Energia + IPVA + Seguro + Manutenção)</h2>
+        <p class="text-[10px] text-slate-400 mb-3">Comparação direta sem parcela de financiamento para visualizar a economia real de cada modelo</p>
+        <div class="h-52 sm:h-60 relative w-full"><canvas id="graficoComparador"></canvas></div>
+      </div>
+
+      <!-- 3. DECISOR DE MODALIDADE: ALUGUEL vs ASSINATURA vs FINANCIAMENTO -->
+      <div id="secDecisorModalidade" class="glass p-4 sm:p-5 border-emerald-500/25 bg-emerald-500/[0.02] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div>
+            <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5"><span>🧠</span> Qual vale mais: Alugar, Assinar ou Financiar?</h2>
+            <p class="text-[10px] text-slate-400 mt-0.5">Foco em menor custo na hora e menor custo mensal (já somando R$ 1,10/km excedente).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Carro base:</span>
+            <select id="cmpCarroModalidade" onchange="aoTrocarCarroModalidade()" class="c-input px-2.5 py-1.5 text-xs font-bold"></select>
+          </div>
+        </div>
+
+        <!-- Veredito em Destaque -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-black/35 border border-cyan-500/30">
+            <span class="text-[9px] uppercase font-bold text-cyan-400 block">💵 Menor Desembolso na Hora</span>
+            <div class="flex items-baseline justify-between mt-1">
+              <b id="vereditoNaHoraNome" class="text-sm font-extrabold text-white">--</b>
+              <span id="vereditoNaHoraVal" class="font-num text-sm font-extrabold text-cyan-400">R$ 0</span>
+            </div>
+            <p id="vereditoNaHoraObs" class="text-[9px] text-slate-400 mt-0.5">--</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-black/35 border border-emerald-500/30">
+            <span class="text-[9px] uppercase font-bold text-emerald-400 block">📉 Menor Custo Mensal Real (c/ seu KM)</span>
+            <div class="flex items-baseline justify-between mt-1">
+              <b id="vereditoMesNome" class="text-sm font-extrabold text-white">--</b>
+              <span id="vereditoMesVal" class="font-num text-sm font-extrabold text-emerald-400">R$ 0/mês</span>
+            </div>
+            <p id="vereditoMesObs" class="text-[9px] text-slate-400 mt-0.5">--</p>
+          </div>
+        </div>
+
+        <!-- 3 Cards Editáveis de Modalidade -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          
+          <!-- Modalidade 1: Aluguel Mensal -->
+          <div id="cardModAluguel" class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-white">🔑 Aluguel Mensal</h3>
+              <span class="text-[8px] font-num font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-300">LOCALIZA</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[10px]">
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Mensalidade (R$)</label>
+                <input type="number" id="modAlugMensal" value="2850" step="50" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Franquia (KM)</label>
+                <input type="number" id="modAlugFranq" value="2000" step="100" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-amber-400 font-bold block mb-0.5">KM Extra (R$/km)</label>
+                <input type="number" id="modAlugTaxaKm" value="1.10" step="0.05" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Entrada/Caução</label>
+                <input type="number" id="modAlugEntrada" value="0" step="100" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 space-y-1 font-num text-[10px]">
+              <div class="flex justify-between"><span class="text-slate-400">Excedente KM:</span><b id="resAlugExc" class="text-amber-300">R$ 0</b></div>
+              <div class="flex justify-between"><span class="text-slate-400">Energia/Comb.:</span><b id="resAlugEner" class="text-white">R$ 0</b></div>
+              <div class="flex justify-between"><span class="text-slate-400">Seguro/IPVA/Man.:</span><b class="text-emerald-400">Incluso</b></div>
+              <div class="flex justify-between pt-1.5 border-t border-white/10 text-xs">
+                <span class="font-bold text-white">TOTAL / MÊS:</span>
+                <b id="resAlugTotal" class="text-cyan-400 text-sm">R$ 0</b>
+              </div>
+              <div class="flex justify-between text-[9px] text-slate-400">
+                <span>Na hora: <b id="resAlugHora" class="text-white">R$ 0</b></span>
+                <span>Patrimônio 36m: R$ 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modalidade 2: Assinatura -->
+          <div id="cardModAssinatura" class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-white">📝 Assinatura (0 km)</h3>
+              <span class="text-[8px] font-num font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-300">12–36M</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[10px]">
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Mensalidade (R$)</label>
+                <input type="number" id="modAssMensal" value="3400" step="50" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Franquia (KM)</label>
+                <input type="number" id="modAssFranq" value="2000" step="100" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-amber-400 font-bold block mb-0.5">KM Extra (R$/km)</label>
+                <input type="number" id="modAssTaxaKm" value="1.10" step="0.05" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Taxa/Entrada</label>
+                <input type="number" id="modAssEntrada" value="0" step="100" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 space-y-1 font-num text-[10px]">
+              <div class="flex justify-between"><span class="text-slate-400">Excedente KM:</span><b id="resAssExc" class="text-amber-300">R$ 0</b></div>
+              <div class="flex justify-between"><span class="text-slate-400">Energia/Comb.:</span><b id="resAssEner" class="text-white">R$ 0</b></div>
+              <div class="flex justify-between"><span class="text-slate-400">Seguro/IPVA/Man.:</span><b class="text-emerald-400">Incluso</b></div>
+              <div class="flex justify-between pt-1.5 border-t border-white/10 text-xs">
+                <span class="font-bold text-white">TOTAL / MÊS:</span>
+                <b id="resAssTotal" class="text-cyan-400 text-sm">R$ 0</b>
+              </div>
+              <div class="flex justify-between text-[9px] text-slate-400">
+                <span>Na hora: <b id="resAssHora" class="text-white">R$ 0</b></span>
+                <span>Patrimônio 36m: R$ 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modalidade 3: Financiamento (Carro Próprio) -->
+          <div id="cardModFinanc" class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <h3 class="text-xs font-extrabold text-white">🏦 Financiamento</h3>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="aplicarPropostaPadraoCarro()" id="btnAplicarPropostaCarro" class="hidden text-[8px] font-num font-bold px-1.5 py-0.5 rounded badge-nivus cursor-pointer">
+                  40% • 0,99%
+                </button>
+                <button type="button" onclick="aplicarTaxaZeroFinanc()" class="text-[8px] font-num font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 cursor-pointer">
+                  Taxa 0%
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[10px]">
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Entrada (R$)</label>
+                <input type="number" id="modFinEntrada" value="25000" step="500" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Parcelas (Meses)</label>
+                <input type="number" id="modFinParcelas" value="60" min="12" max="72" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Juros (% a.m.)</label>
+                <input type="number" id="modFinJuros" value="1.59" step="0.01" min="0" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+              <div>
+                <label class="text-[8px] uppercase text-slate-400 font-bold block mb-0.5">Emplac./Doc (R$)</label>
+                <input type="number" id="modFinDoc" value="1800" step="100" oninput="salvarERenderComparador()" class="c-input w-full px-2 py-1 text-xs font-num font-bold">
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 space-y-1 font-num text-[10px]">
+              <div class="flex justify-between"><span class="text-slate-400">Parcela (Price):</span><b id="resFinParcela" class="text-white">R$ 0</b></div>
+              <div class="flex justify-between"><span class="text-slate-400">Energia + Fixos:</span><b id="resFinOper" class="text-white">R$ 0</b></div>
+              <div class="flex justify-between"><span class="text-slate-400">KM Excedente:</span><b class="text-emerald-400">R$ 0 (Livre!)</b></div>
+              <div class="flex justify-between pt-1.5 border-t border-white/10 text-xs">
+                <span class="font-bold text-white">TOTAL / MÊS:</span>
+                <b id="resFinTotal" class="text-cyan-400 text-sm">R$ 0</b>
+              </div>
+              <div class="flex justify-between text-[9px] text-slate-400">
+                <span>Na hora: <b id="resFinHora" class="text-amber-300">R$ 0</b></span>
+                <span class="text-emerald-400">Líquido 36m: <b id="resFinPatrim">R$ 0</b></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
 
     </div>
@@ -614,16 +888,16 @@
     </div>
   </div>
 
-  <!-- Calibrar Tanque + Composição da Mistura -->
+  <!-- Calibrar Tanque / Bateria -->
   <div id="modalCalibrar" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4" style="display: none;">
     <div class="glass modal-scroll max-w-sm w-full p-5 space-y-3.5 shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-white/10">
-        <h3 class="text-xs sm:text-sm font-bold">Calibrar Tanque & Combustível</h3>
+        <h3 class="text-xs sm:text-sm font-bold">Calibrar Nível & Energia</h3>
         <button onclick="toggleModal('modalCalibrar', false)" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
       </div>
       
       <div>
-        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Volume Atual no Tanque (Litros)</label>
+        <label id="lblCalibrarVol" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Volume Atual (Litros)</label>
         <div class="flex items-center space-x-2">
           <input type="number" id="inCalibrarLitros" step="0.5" class="c-input w-full px-3 py-2 text-sm font-num font-bold">
           <span class="text-xs font-bold font-num text-slate-400" id="calibrarCapRef">/ 50L</span>
@@ -636,7 +910,7 @@
         </div>
       </div>
 
-      <div class="pt-2 border-t border-white/10">
+      <div id="secCalibrarMistura" class="pt-2 border-t border-white/10">
         <div class="flex justify-between items-center mb-1">
           <label class="text-[10px] font-bold uppercase text-slate-400">Proporção de Etanol no Tanque</label>
           <span id="lblCalibrarPctEta" class="text-xs font-num font-bold text-emerald-400">100% Etanol</span>
@@ -656,7 +930,58 @@
     </div>
   </div>
 
-  <!-- MODAL: Renovar Mês (+30d) ou Diárias Extras (Mesmo Carro) -->
+  <!-- MODAL: Editar Carro no Comparador -->
+  <div id="modalEditarCarroCmp" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4" style="display: none;">
+    <div class="glass modal-scroll max-w-sm w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center pb-2 border-b border-white/10">
+        <h3 id="tituloEditCmp" class="text-xs sm:text-sm font-bold">Editar Valores do Carro</h3>
+        <button onclick="toggleModal('modalEditarCarroCmp', false)" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="salvarEdicaoCarroCmp(event)" class="space-y-2.5">
+        <input type="hidden" id="editCmpId">
+        <div>
+          <label class="block text-[9px] uppercase font-bold text-slate-400 mb-1">Nome / Versão</label>
+          <input type="text" id="editCmpNome" required class="c-input w-full px-2.5 py-1.5 text-xs font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[9px] uppercase font-bold text-cyan-400 mb-1">Preço Negociado (R$)</label>
+            <input type="number" id="editCmpPreco" step="100" required class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div>
+            <label class="block text-[9px] uppercase font-bold text-slate-400 mb-1">Seguro Anual (R$)</label>
+            <input type="number" id="editCmpSeguro" step="100" required class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div>
+            <label class="block text-[9px] uppercase font-bold text-slate-400 mb-1">Manutenção/Ano (R$)</label>
+            <input type="number" id="editCmpManut" step="50" required class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div id="wrapEditCmpEvRange">
+            <label class="block text-[9px] uppercase font-bold text-emerald-400 mb-1">Alcance Elétrico (km)</label>
+            <input type="number" id="editCmpEvRange" step="1" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div id="wrapEditCmpKwh">
+            <label class="block text-[9px] uppercase font-bold text-emerald-400 mb-1">Consumo (km/kWh)</label>
+            <input type="number" id="editCmpKwh" step="0.1" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div id="wrapEditCmpEta">
+            <label class="block text-[9px] uppercase font-bold text-slate-400 mb-1">Média Etanol (0=Só Gas)</label>
+            <input type="number" id="editCmpEta" step="0.1" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+          <div id="wrapEditCmpGas">
+            <label class="block text-[9px] uppercase font-bold text-slate-400 mb-1">Média Gasolina (km/L)</label>
+            <input type="number" id="editCmpGas" step="0.1" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
+          </div>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2 border-t border-white/10">
+          <button type="button" onclick="toggleModal('modalEditarCarroCmp', false)" class="px-3 py-1.5 rounded text-xs cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-1.5 rounded bg-white text-slate-900 font-bold text-xs cursor-pointer">Salvar Valor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Renovar Mês (+30d) ou Diárias Extras -->
   <div id="modalRenovar" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4" style="display: none;">
     <div class="glass modal-scroll max-w-sm w-full p-5 space-y-3.5 shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-white/10">
@@ -702,7 +1027,7 @@
           </div>
           <div>
             <div class="flex justify-between items-center mb-1">
-              <label class="text-[9px] uppercase font-bold text-slate-400">KM Extras das Diárias (0 = sem alteração)</label>
+              <label class="text-[9px] uppercase font-bold text-slate-400">KM Extras das Diárias</label>
               <button type="button" onclick="aplicarKmProporcionalDiaria()" class="text-[9px] text-cyan-400 underline cursor-pointer">Proporcional</button>
             </div>
             <input type="number" id="inRenovKmExtra" min="0" value="0" oninput="atualizarPreviewRenovacao()" class="c-input w-full px-2.5 py-1.5 text-xs font-num font-bold">
@@ -710,29 +1035,20 @@
         </div>
 
         <div class="p-3 rounded-xl bg-black/35 border border-white/10 space-y-1 font-num text-[10px]">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Nova Devolução:</span>
-            <b id="prevRenovData" class="text-white">--/--/----</b>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Nova Franquia Total:</span>
-            <b id="prevRenovFranquia" class="text-emerald-400">-- km</b>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Veículo Mantido:</span>
-            <b id="prevRenovCarro" class="text-cyan-400 truncate max-w-[160px]">--</b>
-          </div>
+          <div class="flex justify-between"><span class="text-slate-400">Nova Devolução:</span><b id="prevRenovData" class="text-white">--/--/----</b></div>
+          <div class="flex justify-between"><span class="text-slate-400">Nova Franquia Total:</span><b id="prevRenovFranquia" class="text-emerald-400">-- km</b></div>
+          <div class="flex justify-between"><span class="text-slate-400">Veículo Mantido:</span><b id="prevRenovCarro" class="text-cyan-400 truncate max-w-[160px]">--</b></div>
         </div>
 
         <div class="flex justify-end space-x-2 pt-1">
           <button type="button" onclick="toggleModal('modalRenovar', false)" class="px-3 py-1.5 rounded text-xs cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-4 py-1.5 rounded bg-emerald-500 text-slate-950 font-extrabold text-xs font-num cursor-pointer">Confirmar Renovação</button>
+          <button type="submit" class="px-4 py-1.5 rounded bg-emerald-500 text-slate-950 font-extrabold text-xs font-num cursor-pointer">Confirmar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Troca de Carro -->
+  <!-- Troca de Carro (Locadora) -->
   <div id="modalTroca" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4" style="display: none;">
     <div class="glass modal-scroll max-w-sm w-full p-5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-white/10">
@@ -766,6 +1082,7 @@
 
     const META_VW_ETANOL = 9.0;
     const META_VW_GASOLINA = 12.8;
+    const META_EV_KWH = 6.2;
 
     function $(id) { return document.getElementById(id); }
 
@@ -773,22 +1090,25 @@
       if (val === undefined || val === null || val === '') return def;
       if (typeof val === 'number') return isNaN(val) ? def : val;
       let str = String(val).trim();
-      if (str.includes('.') && str.includes(',')) {
-        str = str.replace(/\./g, '').replace(',', '.');
-      } else if (str.includes(',')) {
-        str = str.replace(',', '.');
-      }
+      if (str.includes('.') && str.includes(',')) str = str.replace(/\./g, '').replace(',', '.');
+      else if (str.includes(',')) str = str.replace(',', '.');
       const n = parseFloat(str);
       return isNaN(n) ? def : n;
+    }
+
+    function fmtBRL(v) {
+      return parseNum(v, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtBRL0(v) {
+      return Math.round(parseNum(v, 0)).toLocaleString('pt-BR');
     }
 
     function parseDataLocal(val) {
       if (!val) return null;
       const clean = String(val).split('T')[0];
       const p = clean.split('-').map(Number);
-      if (p.length === 3 && !p.some(isNaN)) {
-        return new Date(p[0], p[1] - 1, p[2]);
-      }
+      if (p.length === 3 && !p.some(isNaN)) return new Date(p[0], p[1] - 1, p[2]);
       const d = new Date(val);
       return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
     }
@@ -797,17 +1117,13 @@
       const base = parseDataLocal(dataISO);
       if (!base) return "";
       base.setDate(base.getDate() + Math.round(parseNum(dias, 0)));
-      const y = base.getFullYear();
-      const m = String(base.getMonth() + 1).padStart(2, '0');
-      const d = String(base.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
     }
 
     function formatarDataBR(val) {
       if (!val) return "--/--/----";
       const d = parseDataLocal(val);
-      if (!d) return String(val).split('T')[0];
-      return d.toLocaleDateString('pt-BR');
+      return d ? d.toLocaleDateString('pt-BR') : String(val).split('T')[0];
     }
 
     function formatarDataCurta(d) {
@@ -815,39 +1131,96 @@
       return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
+    // Presets completos (7 carros: Nivus Highline, Nivus Sense, Arcfox T1, Aion UT, Atto 2 GL, Atto 2 GS, GAC GS4)
+    function criarPresetsCarrosPadrao() {
+      return [
+        { id: "nivus", nome: "VW Nivus Highline 1.0 TSI", tag: "Flex Atual", tipo: "flex", preco: 153290, kmLEta: 9.0, kmLGas: 12.8, kmKwh: 0, evRange: 0, seguroAno: 4800, manutAno: 1800, ipvaPct: 3.0 },
+        { id: "nivus_sense", nome: "VW Nivus Sense 1.0 TSI", tag: "Flex • Proposta 40% + 0,99% 48x", tipo: "flex", preco: 119000, kmLEta: 9.2, kmLGas: 13.2, kmKwh: 0, evRange: 0, seguroAno: 3600, manutAno: 1500, ipvaPct: 3.0, finPadrao: { entradaPct: 40, parcelas: 48, juros: 0.99 } },
+        { id: "arcfox", nome: "BAIC Arcfox T1 Pro", tag: "100% Elétrico • 42,3 kWh", tipo: "eletrico", preco: 129900, kmLEta: 0, kmLGas: 0, kmKwh: 6.2, evRange: 255, seguroAno: 5200, manutAno: 900, ipvaPct: 3.0 },
+        { id: "aion_ut", nome: "GAC Aion UT", tag: "100% Elétrico • 204 cv", tipo: "eletrico", preco: 149000, kmLEta: 0, kmLGas: 0, kmKwh: 6.2, evRange: 253, seguroAno: 5400, manutAno: 900, ipvaPct: 3.0 },
+        { id: "atto2_gl", nome: "BYD Atto 2 GL DM-i Flex", tag: "Plug-in Flex • 7,85 kWh", tipo: "hibrido", preco: 149990, kmLEta: 11.5, kmLGas: 15.2, kmKwh: 6.0, evRange: 45, seguroAno: 5500, manutAno: 1400, ipvaPct: 3.0 },
+        { id: "atto2_gs", nome: "BYD Atto 2 GS DM-i Flex", tag: "Plug-in Flex • 18,03 kWh", tipo: "hibrido", preco: 169990, kmLEta: 11.5, kmLGas: 15.2, kmKwh: 6.0, evRange: 75, seguroAno: 5800, manutAno: 1400, ipvaPct: 3.0 },
+        { id: "gac_gs4", nome: "GAC GS4 Hybrid (Topo)", tag: "Híbrido HEV (Sem tomada) • 235 cv", tipo: "hev", preco: 169000, kmLEta: 0, kmLGas: 13.2, kmKwh: 0, evRange: 0, seguroAno: 5300, manutAno: 2100, ipvaPct: 3.0 }
+      ];
+    }
+
+    function criarComparadorPadrao() {
+      return {
+        kmMes: 2000,
+        gas: 6.19,
+        eta: 4.49,
+        kwh: 1.14,
+        pctEv: 70,
+        isencaoDf: true,
+        carroModId: "nivus_sense",
+        alug: { mensal: 2850, franq: 2000, taxaKm: 1.10, entrada: 0 },
+        ass: { mensal: 3400, franq: 2000, taxaKm: 1.10, entrada: 0 },
+        fin: { entrada: 47600, parcelas: 48, juros: 0.99, doc: 1800 },
+        carros: criarPresetsCarrosPadrao()
+      };
+    }
+
     function normalizarContrato(c) {
       if (!c) return c;
       if (!c.tipoContrato) c.tipoContrato = "mensal";
+      if (!c.propulsao) c.propulsao = "flex";
+      if (c.bateriaKwh === undefined) c.bateriaKwh = 44.1;
+      if (c.seguroAno === undefined) c.seguroAno = 5200;
+      if (c.ipvaAno === undefined) c.ipvaAno = 135;
+      if (c.manutAno === undefined) c.manutAno = 1200;
       if (c.diasExtras === undefined) c.diasExtras = 0;
 
       const d1 = parseDataLocal(c.dataIni);
       const d2 = parseDataLocal(c.dataFim);
       if (c.mesesContrato === undefined || parseNum(c.mesesContrato, 0) < 1) {
-        if (d1 && d2) {
-          const diff = Math.max(1, Math.round((d2 - d1) / 86400000));
-          c.mesesContrato = Math.max(1, Math.round(diff / 30));
-        } else {
-          c.mesesContrato = 1;
-        }
+        c.mesesContrato = (d1 && d2) ? Math.max(1, Math.round(Math.max(1, Math.round((d2 - d1) / 86400000)) / 30)) : 1;
       }
       if (c.franquiaMensal === undefined) {
-        c.franquiaMensal = (c.mesesContrato > 0 && parseNum(c.franquia) > 0)
-          ? Math.round(parseNum(c.franquia) / c.mesesContrato)
-          : 2000;
+        c.franquiaMensal = (c.mesesContrato > 0 && parseNum(c.franquia) > 0) ? Math.round(parseNum(c.franquia) / c.mesesContrato) : 2000;
       }
       if (c.franquiaExtra === undefined) c.franquiaExtra = 0;
       if (c.kmLivre === undefined) c.kmLivre = false;
       if (!Array.isArray(c.renovacoes)) c.renovacoes = [];
       if (c.pctEtanol === undefined) c.pctEtanol = 100;
+
+      if (!c.comparador) {
+        c.comparador = criarComparadorPadrao();
+      } else {
+        const pad = criarComparadorPadrao();
+        c.comparador = Object.assign({}, pad, c.comparador);
+        c.comparador.alug = Object.assign({}, pad.alug, c.comparador.alug || {});
+        c.comparador.ass = Object.assign({}, pad.ass, c.comparador.ass || {});
+        c.comparador.fin = Object.assign({}, pad.fin, c.comparador.fin || {});
+        if (!Array.isArray(c.comparador.carros) || c.comparador.carros.length === 0) {
+          c.comparador.carros = pad.carros;
+        } else {
+          // Injeta automaticamente novos carros adicionados (Nivus Sense, GAC GS4, Aion UT) sem apagar edições existentes
+          const idsExistentes = new Set(c.comparador.carros.map(x => x.id));
+          pad.carros.forEach(p => {
+            if (!idsExistentes.has(p.id)) c.comparador.carros.push(p);
+          });
+        }
+      }
       return c;
     }
 
-    // Motor de Cálculo de Ciclos (30 dias completos, sem sobreposição e sem desalinhamento de prazo)
     function calcularEstadoCiclo(c) {
       const hoje = new Date();
       const hojeZero = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-      const dIni = parseDataLocal(c.dataIni) || hojeZero;
-      const dFimSalva = parseDataLocal(c.dataFim) || parseDataLocal(adicionarDiasISO(c.dataIni, 30));
+      const dIni = parseDataLocal(c.dataIni) || new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+      const dFimSalva = parseDataLocal(c.dataFim) || parseDataLocal(adicionarDiasISO(c.dataIni || hojeZero, 30));
+
+      if (c.tipoContrato === 'proprio') {
+        const iniMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+        const fimMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+        return {
+          isProprio: true, isMensal: false, cicloAtual: 1, totalMeses: 1, emDiasExtras: false,
+          inicioCiclo: iniMes, fimCiclo: fimMes, proxVirada: new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1),
+          diasRestCiclo: Math.max(1, fimMes.getDate() - hojeZero.getDate() + 1), diasRestTotal: 0,
+          diasPassados: Math.max(1, hojeZero.getDate()), diasTotais: fimMes.getDate(),
+          franquiaTotal: 0, franquiaAteCiclo: 0, labelBadge: "🏠 Carro Próprio", dIni: iniMes, dFim: fimMes
+        };
+      }
 
       const totalMeses = Math.max(1, parseNum(c.mesesContrato, 1));
       const diasExtras = Math.max(0, parseNum(c.diasExtras, 0));
@@ -861,30 +1234,15 @@
         const proxVirada = new Date(dFim);
         proxVirada.setDate(dFim.getDate() + 1);
         return {
-          isMensal: false,
-          cicloAtual: 1,
-          totalMeses: 1,
-          emDiasExtras: false,
-          inicioCiclo: dIni,
-          fimCiclo: dFim,
-          proxVirada: proxVirada,
-          diasRestCiclo: diasRestTotal,
-          diasRestTotal: diasRestTotal,
-          diasPassados: diasPassados,
-          diasTotais: diasTotais,
-          franquiaTotal: franquiaTotal,
-          franquiaAteCiclo: franquiaTotal,
-          labelBadge: `Diário • ${diasTotais}d`,
-          dIni: dIni,
-          dFim: dFim
+          isProprio: false, isMensal: false, cicloAtual: 1, totalMeses: 1, emDiasExtras: false,
+          inicioCiclo: dIni, fimCiclo: dFim, proxVirada, diasRestCiclo: diasRestTotal,
+          diasRestTotal, diasPassados, diasTotais, franquiaTotal, franquiaAteCiclo: franquiaTotal,
+          labelBadge: `Diário • ${diasTotais}d`, dIni, dFim
         };
       }
 
-      // Garante que dataFim não fique 30 dias desalinhada de (meses * 30 + diasExtras)
       const diasEsperados = (totalMeses * 30) + diasExtras;
       const diffSalva = Math.round((dFimSalva - dIni) / 86400000);
-      // Se o usuário tiver uma dataFim coerente (até +/- 2 dias de ajuste de calendário como 05/11 -> 04/12), usa a salva;
-      // se estiver muito distante (ex: Mês 1/1 com dataFim 60 dias à frente), trava no ciclo configurado
       const dFim = (Math.abs(diffSalva - diasEsperados) <= 2)
         ? dFimSalva
         : new Date(dIni.getFullYear(), dIni.getMonth(), dIni.getDate() + diasEsperados);
@@ -896,11 +1254,7 @@
 
       const diasBlocosMensais = totalMeses * 30;
       const emDiasExtras = diasPassados > diasBlocosMensais && diasExtras > 0;
-
-      // O dia 30 (ex: 04/11) e dia 60 (ex: 04/12) pertencem integralmente ao mês atual; vira só no dia seguinte
-      const cicloAtual = emDiasExtras
-        ? totalMeses
-        : (diasPassados <= 0 ? 1 : Math.min(totalMeses, Math.ceil(diasPassados / 30)));
+      const cicloAtual = emDiasExtras ? totalMeses : (diasPassados <= 0 ? 1 : Math.min(totalMeses, Math.ceil(diasPassados / 30)));
 
       const inicioCiclo = new Date(dIni);
       let fimCiclo = new Date(dIni);
@@ -911,10 +1265,8 @@
       } else {
         const offsetInicio = cicloAtual === 1 ? 0 : ((cicloAtual - 1) * 30) + 1;
         inicioCiclo.setDate(dIni.getDate() + offsetInicio);
-        // No último ciclo (sem dias extras), usa exatamente a dataFim (ex: 04/12 para 05/11->04/12)
-        if (cicloAtual === totalMeses && diasExtras === 0) {
-          fimCiclo = new Date(dFim);
-        } else {
+        if (cicloAtual === totalMeses && diasExtras === 0) fimCiclo = new Date(dFim);
+        else {
           fimCiclo.setDate(dIni.getDate() + (cicloAtual * 30));
           if (fimCiclo > dFim) fimCiclo = new Date(dFim);
         }
@@ -926,43 +1278,23 @@
       const diasRestCiclo = Math.max(0, Math.round((fimCiclo - hojeZero) / 86400000) + 1);
       const franqMes = parseNum(c.franquiaMensal, 2000);
       const franqExtra = parseNum(c.franquiaExtra, 0);
-      const franquiaAteCiclo = c.kmLivre
-        ? 0
-        : (cicloAtual === totalMeses && !emDiasExtras
-            ? franquiaTotal
-            : Math.min(franquiaTotal, (cicloAtual * franqMes) + (emDiasExtras ? franqExtra : 0)));
-
-      const labelBadge = emDiasExtras
-        ? `Prorrogação (+${diasExtras}d)`
-        : `Mês ${cicloAtual}/${totalMeses}`;
+      const franquiaAteCiclo = c.kmLivre ? 0 : (cicloAtual === totalMeses && !emDiasExtras ? franquiaTotal : Math.min(franquiaTotal, (cicloAtual * franqMes) + (emDiasExtras ? franqExtra : 0)));
 
       return {
-        isMensal: true,
-        cicloAtual: cicloAtual,
-        totalMeses: totalMeses,
-        emDiasExtras: emDiasExtras,
-        inicioCiclo: inicioCiclo,
-        fimCiclo: fimCiclo,
-        proxVirada: proxVirada,
-        diasRestCiclo: diasRestCiclo,
-        diasRestTotal: diasRestTotal,
-        diasPassados: diasPassadosMin1,
-        diasTotais: diasTotais,
-        franquiaTotal: franquiaTotal,
-        franquiaAteCiclo: franquiaAteCiclo,
-        labelBadge: labelBadge,
-        dIni: dIni,
-        dFim: dFim
+        isProprio: false, isMensal: true, cicloAtual, totalMeses, emDiasExtras,
+        inicioCiclo, fimCiclo, proxVirada, diasRestCiclo, diasRestTotal,
+        diasPassados: diasPassadosMin1, diasTotais, franquiaTotal, franquiaAteCiclo,
+        labelBadge: emDiasExtras ? `Prorrogação (+${diasExtras}d)` : `Mês ${cicloAtual}/${totalMeses}`,
+        dIni, dFim
       };
     }
 
     let telemetria = JSON.parse(localStorage.getItem("CCMV_DATA")) || [];
-    
     let contrato = normalizarContrato(JSON.parse(localStorage.getItem("CCMV_CONTRATO")) || {
-      carro: "Nivus Highline 1.0", tanque: 50, placa: "TZM0119", odoIni: 14843,
-      dataIni: "2026-10-05", dataFim: "2027-01-03",
-      tipoContrato: "mensal", mesesContrato: 3, diasExtras: 0,
-      franquiaMensal: 2000, franquiaExtra: 0, franquia: 6000, kmLivre: false,
+      carro: "Nivus Highline 1.0", tanque: 50, bateriaKwh: 44.1, propulsao: "flex", placa: "TZM0119",
+      odoIni: 14843, dataIni: "2026-10-05", dataFim: "2026-12-04",
+      tipoContrato: "mensal", mesesContrato: 2, diasExtras: 0,
+      franquiaMensal: 2000, franquiaExtra: 0, franquia: 4000, kmLivre: false,
       kmAnt: 865, pctEtanol: 100, renovacoes: []
     });
     
@@ -972,8 +1304,11 @@
     let modoRenovacao = "mes";
     let tipoContratoForm = contrato.tipoContrato || "mensal";
     let chartInst = null;
+    let chartCmpInst = null;
     let mediaKmLAtual = 9.0;
     let ultimoPrecoLitro = 4.61;
+    let ritmoMedioGlobal = 67;
+    let syncCmpTimer = null;
 
     function atualizarCacheLocal() {
       localStorage.setItem("CCMV_DATA", JSON.stringify(telemetria));
@@ -981,9 +1316,16 @@
       localStorage.setItem("CCMV_LITROS_TANQUE", String(litrosTanque));
     }
 
+    function obterCapacidadePrincipal() {
+      return contrato.propulsao === 'eletrico' ? parseNum(contrato.bateriaKwh, 44.1) : parseNum(contrato.tanque, 50);
+    }
+
     function obterMetaMontadoraAtual() {
+      if (contrato.propulsao === 'eletrico') return META_EV_KWH;
+      if (contrato.propulsao === 'hev') return 13.2;
       const pctEta = Math.max(0, Math.min(100, parseNum(contrato.pctEtanol, 100)));
       const pctGas = 100 - pctEta;
+      if (contrato.propulsao === 'hibrido') return ((pctEta / 100) * 11.5) + ((pctGas / 100) * 15.2);
       return ((pctEta / 100) * META_VW_ETANOL) + ((pctGas / 100) * META_VW_GASOLINA);
     }
 
@@ -991,12 +1333,9 @@
       const d = $('dotSync'); const t = $('txtSync');
       if (d) d.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
       if (t) t.innerText = "Sync";
-
       try {
         await fetch(API_URL, {
-          method: "POST",
-          mode: "cors",
-          redirect: "follow",
+          method: "POST", mode: "cors", redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payloadObj)
         });
@@ -1014,40 +1353,35 @@
       if (t) t.innerText = "Sync";
 
       try {
-        const res = await fetch(`${API_URL}?action=read&_t=${Date.now()}`, {
-          method: "GET",
-          redirect: "follow"
-        });
+        const res = await fetch(`${API_URL}?action=read&_t=${Date.now()}`, { method: "GET", redirect: "follow" });
         const json = await res.json();
 
         let listaNuvem = [];
-        if (Array.isArray(json)) {
-          listaNuvem = json;
-        } else if (json && Array.isArray(json.registros)) {
+        if (Array.isArray(json)) listaNuvem = json;
+        else if (json && Array.isArray(json.registros)) {
           listaNuvem = json.registros;
           if (json.config && json.config.contrato) {
             contrato = normalizarContrato(Object.assign(contrato, json.config.contrato));
           }
           if (json.config && json.config.litrosTanque !== undefined) {
-            litrosTanque = parseNum(json.config.litrosTanque, contrato.tanque);
+            litrosTanque = parseNum(json.config.litrosTanque, obterCapacidadePrincipal());
           }
-        } else if (json && Array.isArray(json.data)) {
-          listaNuvem = json.data;
-        }
+        } else if (json && Array.isArray(json.data)) listaNuvem = json.data;
 
         telemetria = listaNuvem.map(r => ({
-          _rowIndex: r._rowIndex, 
+          _rowIndex: r._rowIndex,
           Data: r.Data || r.data || new Date().toISOString(),
-          Odometro: parseNum(r.Odometro || r.odometro), 
-          KmRodado: parseNum(r.KmRodado || r.kmrodado), 
-          Litros: parseNum(r.Litros || r.litros), 
-          Valor: parseNum(r.Valor || r.valor), 
-          Combustivel: r.Combustivel || r.combustivel || "Etanol", 
+          Odometro: parseNum(r.Odometro || r.odometro),
+          KmRodado: parseNum(r.KmRodado || r.kmrodado),
+          Litros: parseNum(r.Litros || r.litros),
+          Valor: parseNum(r.Valor || r.valor),
+          Combustivel: r.Combustivel || r.combustivel || "Etanol",
           KmPorLitro: parseNum(r.KmPorLitro || r.kmporlitro)
         })).filter(r => r.Odometro > 0).sort((a, b) => b.Odometro - a.Odometro);
 
         atualizarCacheLocal();
         carregarCamposAluguel();
+        carregarCamposComparador();
 
         const ultOdo = telemetria.length > 0 ? parseNum(telemetria[0].Odometro) : parseNum(contrato.odoIni);
         if ($('inOdo')) $('inOdo').value = ultOdo;
@@ -1059,12 +1393,11 @@
         if (d) d.className = "w-2 h-2 rounded-full bg-rose-400"; 
         if (t) t.innerText = "Offline";
       }
-
       renderUI();
     }
 
     async function limparCacheEPuxarNuvem() {
-      if (!confirm("Isso limpará o cache deste navegador e puxará os dados atualizados da Planilha. Continuar?")) return;
+      if (!confirm("Limpar o cache deste navegador e puxar os dados da Planilha?")) return;
       const urlSalva = API_URL;
       localStorage.clear();
       localStorage.setItem("CCMV_API_URL", urlSalva);
@@ -1074,37 +1407,39 @@
 
     function baixarBackupLocal() {
       const dataStr = new Date().toISOString().split('T')[0];
-      const pacoteBackup = { exportadoEm: new Date().toISOString(), contrato, litrosTanque, telemetria };
-      const blobJson = new Blob([JSON.stringify(pacoteBackup, null, 2)], { type: "application/json;charset=utf-8" });
-      const aJson = document.createElement("a");
-      aJson.href = URL.createObjectURL(blobJson);
-      aJson.download = `CCMV_Backup_${dataStr}.json`;
-      document.body.appendChild(aJson);
-      aJson.click();
-      document.body.removeChild(aJson);
+      const blobJson = new Blob([JSON.stringify({ exportadoEm: new Date().toISOString(), contrato, litrosTanque, telemetria }, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blobJson);
+      a.download = `CCMV_Backup_${dataStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
 
     function toggleModal(id, open) { 
       const el = $(id); 
-      if (el) {
-        el.style.display = open ? 'flex' : 'none';
-        if (open && id === 'modalCalibrar') {
-          $('inCalibrarLitros').value = litrosTanque.toFixed(1);
-          const pct = parseNum(contrato.pctEtanol, 100);
-          $('inCalibrarPctEta').value = pct;
-          atualizarLabelMisturaModal(pct);
-        }
+      if (!el) return;
+      el.style.display = open ? 'flex' : 'none';
+      if (open && id === 'modalCalibrar') {
+        const isEV = contrato.propulsao === 'eletrico';
+        const cap = obterCapacidadePrincipal();
+        $('lblCalibrarVol').innerText = isEV ? "Carga Atual da Bateria (kWh)" : "Volume Atual no Tanque (Litros)";
+        $('calibrarCapRef').innerText = isEV ? `/ ${cap} kWh` : `/ ${cap}L`;
+        $('inCalibrarLitros').value = litrosTanque.toFixed(1);
+        $('secCalibrarMistura').classList.toggle('hidden', isEV || contrato.propulsao === 'hev');
+        const pct = parseNum(contrato.pctEtanol, 100);
+        $('inCalibrarPctEta').value = pct;
+        atualizarLabelMisturaModal(pct);
       }
     }
 
     function atualizarLabelMisturaModal(val) {
       const eta = parseNum(val, 100);
-      const gas = 100 - eta;
       const lbl = $('lblCalibrarPctEta');
       if (!lbl) return;
       if (eta === 100) lbl.innerText = "100% Etanol";
       else if (eta === 0) lbl.innerText = "100% Gasolina";
-      else lbl.innerText = `${eta}% Eta / ${gas}% Gas`;
+      else lbl.innerText = `${eta}% Eta / ${100 - eta}% Gas`;
     }
 
     function setMisturaModal(val) {
@@ -1113,23 +1448,29 @@
     }
 
     function trocarAba(aba) {
-      if (aba === 'cockpit') {
-        $('viewCockpit').classList.remove('hidden'); 
-        $('viewAluguel').classList.add('hidden');
-        $('tabCockpit').className = "flex-1 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold cursor-pointer transition-colors";
-        $('tabAluguel').className = "flex-1 py-1.5 rounded-lg text-slate-400 font-bold hover:text-white cursor-pointer transition-colors";
-        renderGrafico();
-      } else {
-        $('viewAluguel').classList.remove('hidden'); 
-        $('viewCockpit').classList.add('hidden');
-        $('tabAluguel').className = "flex-1 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold cursor-pointer transition-colors";
-        $('tabCockpit').className = "flex-1 py-1.5 rounded-lg text-slate-400 font-bold hover:text-white cursor-pointer transition-colors";
-        carregarCamposAluguel();
+      const abas = [
+        { id: 'cockpit', view: 'viewCockpit', tab: 'tabCockpit' },
+        { id: 'aluguel', view: 'viewAluguel', tab: 'tabAluguel' },
+        { id: 'comparar', view: 'viewComparar', tab: 'tabComparar' }
+      ];
+      abas.forEach(a => {
+        const ativo = a.id === aba;
+        $(a.view).classList.toggle('hidden', !ativo);
+        $(a.tab).className = ativo
+          ? "py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold cursor-pointer transition-colors"
+          : "py-1.5 rounded-lg text-slate-400 font-bold hover:text-white cursor-pointer transition-colors";
+      });
+      if (aba === 'cockpit') renderGrafico();
+      if (aba === 'aluguel') carregarCamposAluguel();
+      if (aba === 'comparar') {
+        carregarCamposComparador();
+        renderComparador();
       }
     }
 
     function renderCluster() {
-      const cap = parseNum(contrato.tanque, 50);
+      const isEV = contrato.propulsao === 'eletrico';
+      const cap = obterCapacidadePrincipal();
       const l = Math.max(0, Math.min(cap, litrosTanque));
       const pct = Math.round((l / cap) * 100);
       let barras = Math.round((l / cap) * 8);
@@ -1139,59 +1480,84 @@
         const seg = $(`b${i}`);
         if (!seg) continue;
         seg.className = "vw-seg";
-        if (i <= barras) seg.className = (barras <= 1) ? "vw-seg reserva" : "vw-seg lit";
-      }
-      
-      const metaVW = obterMetaMontadoraAtual();
-      const kmL = mediaKmLAtual > 0 ? mediaKmLAtual : metaVW;
-      const litrosFaltantes = Math.max(0, cap - l);
-      const custoEncher = litrosFaltantes * ultimoPrecoLitro;
-
-      const pctEta = Math.round(parseNum(contrato.pctEtanol, 100));
-      const pctGas = 100 - pctEta;
-      if ($('badgeMistura')) {
-        if (pctEta >= 95) {
-          $('badgeMistura').innerText = `🧪 100% Etanol`;
-          $('badgeMistura').className = "text-[9px] font-num font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        } else if (pctEta <= 5) {
-          $('badgeMistura').innerText = `🧪 100% Gasolina`;
-          $('badgeMistura').className = "text-[9px] font-num font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30";
-        } else {
-          $('badgeMistura').innerText = `🧪 ${pctEta}% Eta • ${pctGas}% Gas`;
-          $('badgeMistura').className = "text-[9px] font-num font-bold px-2 py-0.5 rounded badge-nivus";
+        if (i <= barras) {
+          seg.className = (barras <= 1) ? "vw-seg reserva" : (isEV ? "vw-seg lit-ev" : "vw-seg lit");
         }
       }
       
-      if ($('clusterLitros')) $('clusterLitros').innerText = `${l.toFixed(1)} L`;
-      if ($('clusterPct')) $('clusterPct').innerText = `${pct}%`;
-      if ($('clusterAuto')) $('clusterAuto').innerText = `~${Math.round(l * kmL)} km`;
-      if ($('clusterCustoEncher')) $('clusterCustoEncher').innerText = `R$ ${custoEncher.toFixed(2).replace('.', ',')}`;
-      if ($('calibrarCapRef')) $('calibrarCapRef').innerText = `/ ${cap}L`;
+      const metaRef = obterMetaMontadoraAtual();
+      const media = mediaKmLAtual > 0 ? mediaKmLAtual : metaRef;
+      const faltante = Math.max(0, cap - l);
+      const precoUnit = isEV ? parseNum(contrato.comparador.kwh, 1.14) : ultimoPrecoLitro;
+      const custoEncher = faltante * precoUnit;
+
+      $('clusterTitulo').innerText = isEV ? "Bateria Digital (EV)" : (contrato.propulsao === 'hev' ? "Marcador Digital (Híbrido HEV)" : (contrato.propulsao === 'hibrido' ? "Marcador Digital (Plug-in)" : "Marcador Digital"));
+      $('clusterLabelNivel').innerText = isEV ? "Bateria" : "Tanque";
+      $('clusterLabelEncher').innerText = isEV ? "P/ Carregar" : "P/ Encher";
+      $('clusterIconeFim').innerText = isEV ? "⚡" : "⛽";
+
+      const badge = $('badgeMistura');
+      if (badge) {
+        if (isEV) {
+          badge.innerText = `⚡ 100% Elétrico (${cap} kWh)`;
+          badge.className = "text-[9px] font-num font-bold px-2 py-0.5 rounded badge-nivus";
+        } else if (contrato.propulsao === 'hev') {
+          badge.innerText = "🔋 Híbrido HEV • Gasolina";
+          badge.className = "text-[9px] font-num font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30";
+        } else {
+          const pctEta = Math.round(parseNum(contrato.pctEtanol, 100));
+          const pctGas = 100 - pctEta;
+          if (pctEta >= 95) {
+            badge.innerText = contrato.propulsao === 'hibrido' ? "🔌 Plug-in • 100% Eta" : "🧪 100% Etanol";
+            badge.className = "text-[9px] font-num font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+          } else if (pctEta <= 5) {
+            badge.innerText = contrato.propulsao === 'hibrido' ? "🔌 Plug-in • 100% Gas" : "🧪 100% Gasolina";
+            badge.className = "text-[9px] font-num font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30";
+          } else {
+            badge.innerText = `🧪 ${pctEta}% Eta • ${pctGas}% Gas`;
+            badge.className = "text-[9px] font-num font-bold px-2 py-0.5 rounded badge-nivus";
+          }
+        }
+      }
+      
+      $('clusterLitros').innerText = isEV ? `${l.toFixed(1)} kWh` : `${l.toFixed(1)} L`;
+      $('clusterPct').innerText = `${pct}%`;
+      $('clusterAuto').innerText = `~${Math.round(l * media)} km`;
+      $('clusterCustoEncher').innerText = `R$ ${fmtBRL(custoEncher)}`;
     }
 
     function cliqueSegmento(num) {
-      const cap = parseNum(contrato.tanque, 50);
-      litrosTanque = (num / 8) * cap;
+      litrosTanque = (num / 8) * obterCapacidadePrincipal();
       atualizarCacheLocal();
       renderUI();
-      enviarPostBackground({ action: "save_config", contrato: contrato, litrosTanque: litrosTanque });
+      enviarPostBackground({ action: "save_config", contrato, litrosTanque });
     }
 
     function setCalibrarLitros(f) { 
-      $('inCalibrarLitros').value = (parseNum(contrato.tanque, 50) * f).toFixed(1); 
+      $('inCalibrarLitros').value = (obterCapacidadePrincipal() * f).toFixed(1); 
     }
     
     function confirmarCalibrar() {
       const v = parseNum($('inCalibrarLitros').value, -1);
-      const pctEta = parseNum($('inCalibrarPctEta').value, 100);
       if (v >= 0) {
         litrosTanque = v;
-        contrato.pctEtanol = pctEta;
+        if (contrato.propulsao !== 'eletrico' && contrato.propulsao !== 'hev') {
+          contrato.pctEtanol = parseNum($('inCalibrarPctEta').value, 100);
+        }
         atualizarCacheLocal();
         renderUI();
-        enviarPostBackground({ action: "save_config", contrato: contrato, litrosTanque: litrosTanque });
+        enviarPostBackground({ action: "save_config", contrato, litrosTanque });
       }
       toggleModal('modalCalibrar', false);
+    }
+
+    function atualizarRotulosFormComb() {
+      const comb = $('inComb') ? $('inComb').value : 'Etanol';
+      const isKwh = comb === 'Energia (kWh)';
+      if ($('lblInLitros')) $('lblInLitros').innerText = isKwh ? "Energia (kWh)" : "Litros Colocados";
+      if ($('lblInPreco')) $('lblInPreco').innerText = isKwh ? "Preço/kWh (R$)" : "Preço/Litro (R$)";
+      if ($('lblPrevUnit')) $('lblPrevUnit').innerText = isKwh ? "Custo/kWh" : "Custo/L";
+      if ($('lblChkCheio')) $('lblChkCheio').innerText = isKwh ? "Completei a carga da bateria (100%)" : "Completei o tanque até o automático (8/8 barras)";
     }
 
     function setModoForm(modo) {
@@ -1200,7 +1566,7 @@
         $('btnModoAbastecer').className = "px-3 py-1 rounded bg-white text-slate-900 shadow font-bold cursor-pointer";
         $('btnModoCheckin').className = "px-3 py-1 rounded text-slate-400 font-bold cursor-pointer";
         $('secaoCamposAbastecimento').classList.remove('hidden');
-        $('btnSalvarReg').innerText = "Salvar Abastecimento";
+        $('btnSalvarReg').innerText = ($('inComb').value === 'Energia (kWh)') ? "Salvar Recarga" : "Salvar Abastecimento";
         $('inLitros').required = true; 
         $('inValor').required = true;
       } else {
@@ -1216,22 +1582,21 @@
     let ultimoEditadoBomba = null;
 
     function calcularNovaMisturaSimulada(litrosAdicionados, combAdicionado) {
+      if (combAdicionado === 'Energia (kWh)') return parseNum(contrato.pctEtanol, 100);
       const cap = parseNum(contrato.tanque, 50);
       const pctEtaAtual = parseNum(contrato.pctEtanol, 100);
       if (litrosAdicionados <= 0) return pctEtaAtual;
-
       const volumeAntes = Math.max(0, Math.min(cap - litrosAdicionados, litrosTanque));
       const etaAntes = volumeAntes * (pctEtaAtual / 100);
       const gasAntes = volumeAntes * ((100 - pctEtaAtual) / 100);
-
       const etaDepois = etaAntes + (combAdicionado === 'Etanol' ? litrosAdicionados : 0);
       const gasDepois = gasAntes + (combAdicionado === 'Gasolina' ? litrosAdicionados : 0);
       const totalDepois = etaDepois + gasDepois;
-
       return totalDepois > 0 ? Math.round((etaDepois / totalDepois) * 100) : pctEtaAtual;
     }
 
     function livePreviewForm(campoOrigem) {
+      if (campoOrigem === 'comb') atualizarRotulosFormComb();
       if (campoOrigem === 'preco') ultimoEditadoBomba = 'preco';
       if (campoOrigem === 'valor') ultimoEditadoBomba = 'valor';
 
@@ -1262,22 +1627,21 @@
 
       const ultOdo = telemetria.length > 0 ? parseNum(telemetria[0].Odometro) : parseNum(contrato.odoIni);
       const dKm = odo > ultOdo ? odo - ultOdo : 0;
-      
-      if ($('prevKm')) $('prevKm').innerText = `${dKm} km`;
-      if ($('prevPrecoL')) $('prevPrecoL').innerText = (lit > 0 && val > 0) ? `R$ ${(val / lit).toFixed(2)}` : "R$ 0,00";
-      
-      if ($('prevMistura')) {
+      $('prevKm').innerText = `${dKm} km`;
+      $('prevPrecoL').innerText = (lit > 0 && val > 0) ? `R$ ${(val / lit).toFixed(2)}` : "R$ 0,00";
+
+      if (comb === 'Energia (kWh)') {
+        $('prevMistura').innerText = "⚡ Recarga EV";
+      } else {
         const novoPctEta = calcularNovaMisturaSimulada(lit, comb);
-        if (novoPctEta >= 95) $('prevMistura').innerText = "100% Eta";
-        else if (novoPctEta <= 5) $('prevMistura').innerText = "100% Gas";
-        else $('prevMistura').innerText = `${novoPctEta}%E / ${100 - novoPctEta}%G`;
+        $('prevMistura').innerText = novoPctEta >= 95 ? "100% Eta" : (novoPctEta <= 5 ? "100% Gas" : `${novoPctEta}%E / ${100 - novoPctEta}%G`);
       }
     }
 
-    if ($('inOdo')) $('inOdo').addEventListener('input', () => livePreviewForm('odo'));
-    if ($('inLitros')) $('inLitros').addEventListener('input', () => livePreviewForm('litros'));
-    if ($('inPreco')) $('inPreco').addEventListener('input', () => livePreviewForm('preco'));
-    if ($('inValor')) $('inValor').addEventListener('input', () => livePreviewForm('valor'));
+    ['inOdo', 'inLitros', 'inPreco', 'inValor'].forEach(id => {
+      const tipo = id.replace('in', '').toLowerCase();
+      if ($(id)) $(id).addEventListener('input', () => livePreviewForm(tipo === 'litros' ? 'litros' : tipo));
+    });
     if ($('inComb')) $('inComb').addEventListener('change', () => livePreviewForm('comb'));
 
     async function salvarRegistro(e) {
@@ -1290,36 +1654,25 @@
       const dKm = odo > ultOdo ? odo - ultOdo : 0;
       let lit = 0, val = 0, comb = "Check-in Diário", pL = 0, kmL = 0;
 
-      const cap = parseNum(contrato.tanque, 50);
+      const cap = obterCapacidadePrincipal();
 
       if (modoForm === 'abastecer') {
         lit = parseNum($('inLitros').value);
         val = parseNum($('inValor').value);
         comb = $('inComb').value;
         pL = lit > 0 ? (val / lit) : 0;
-        contrato.pctEtanol = calcularNovaMisturaSimulada(lit, comb);
-
-        if ($('chkTanqueCheio') && $('chkTanqueCheio').checked) {
-          litrosTanque = cap;
-        } else {
-          litrosTanque = Math.min(cap, litrosTanque + lit);
-        }
-
+        if (comb !== 'Energia (kWh)') contrato.pctEtanol = calcularNovaMisturaSimulada(lit, comb);
+        if ($('chkTanqueCheio') && $('chkTanqueCheio').checked) litrosTanque = cap;
+        else litrosTanque = Math.min(cap, litrosTanque + lit);
         kmL = (dKm > 0 && lit > 0) ? (dKm / lit) : 0;
       } else {
-        const metaRef = obterMetaMontadoraAtual();
-        const cEst = mediaKmLAtual > 0 ? mediaKmLAtual : metaRef;
+        const cEst = mediaKmLAtual > 0 ? mediaKmLAtual : obterMetaMontadoraAtual();
         litrosTanque = Math.max(0, litrosTanque - (dKm / cEst));
       }
 
       const novoRegistro = {
-        _rowIndex: Date.now(),
-        Data: new Date().toISOString(),
-        Odometro: odo,
-        KmRodado: dKm,
-        Litros: lit,
-        Valor: val,
-        Combustivel: comb,
+        _rowIndex: Date.now(), Data: new Date().toISOString(),
+        Odometro: odo, KmRodado: dKm, Litros: lit, Valor: val, Combustivel: comb,
         KmPorLitro: Number(kmL.toFixed(2)),
         Litros100km: kmL > 0 ? Number((100 / kmL).toFixed(2)) : 0,
         CustoPorKm: dKm > 0 ? Number((val / dKm).toFixed(2)) : 0,
@@ -1331,19 +1684,14 @@
       atualizarCacheLocal();
       renderUI();
 
-      if ($('formRegistro')) $('formRegistro').reset(); 
+      if ($('formRegistro')) $('formRegistro').reset();
+      if (contrato.propulsao === 'eletrico' && $('inComb')) $('inComb').value = 'Energia (kWh)';
+      if (contrato.propulsao === 'hev' && $('inComb')) $('inComb').value = 'Gasolina';
+      atualizarRotulosFormComb();
       if ($('inOdo')) $('inOdo').value = odo;
-      if (btn) {
-        btn.innerText = modoForm === 'abastecer' ? "Salvar Abastecimento" : "Salvar KM Diário"; 
-        btn.disabled = false; 
-      }
+      if (btn) { btn.innerText = modoForm === 'abastecer' ? "Salvar Abastecimento" : "Salvar KM Diário"; btn.disabled = false; }
 
-      await enviarPostBackground({
-        action: "create",
-        registro: novoRegistro,
-        contrato: contrato,
-        litrosTanque: litrosTanque
-      });
+      await enviarPostBackground({ action: "create", registro: novoRegistro, contrato, litrosTanque });
       carregarNuvem();
     }
 
@@ -1352,232 +1700,206 @@
       normalizarContrato(contrato);
 
       const ciclo = calcularEstadoCiclo(contrato);
+      const isProprio = ciclo.isProprio;
+      const isEV = contrato.propulsao === 'eletrico';
+
       const ultOdo = telemetria.length > 0 ? parseNum(telemetria[0].Odometro) : parseNum(contrato.odoIni);
-      if ($('hintUltimoKm')) $('hintUltimoKm').innerText = `Último: ${ultOdo.toLocaleString('pt-BR')} km`;
-      if ($('kpiOdometro')) $('kpiOdometro').innerText = ultOdo.toLocaleString('pt-BR');
+      $('hintUltimoKm').innerText = `Último: ${ultOdo.toLocaleString('pt-BR')} km`;
+      $('kpiOdometro').innerText = ultOdo.toLocaleString('pt-BR');
 
       const kmAtualCarro = Math.max(0, ultOdo - parseNum(contrato.odoIni));
-      const kmTotalContrato = parseNum(contrato.kmAnt) + kmAtualCarro;
-      const saldoTotal = ciclo.franquiaTotal - kmTotalContrato;
-      const saldoCiclo = ciclo.franquiaAteCiclo - kmTotalContrato;
+      const kmTotalContrato = isProprio ? kmAtualCarro : (parseNum(contrato.kmAnt) + kmAtualCarro);
 
-      // Cota/Dia coerente: divide o saldo do ciclo atual pelos dias restantes do ciclo atual
-      const diasDivCiclo = Math.max(1, ciclo.diasRestCiclo);
-      const diasDivTotal = Math.max(1, ciclo.diasRestTotal);
+      let kmNoMesAtual = 0;
+      telemetria.forEach(r => {
+        const dReg = parseDataLocal(r.Data);
+        if (dReg && dReg >= ciclo.inicioCiclo && dReg <= ciclo.fimCiclo) kmNoMesAtual += parseNum(r.KmRodado);
+      });
 
-      const cotaDiaCiclo = contrato.kmLivre
-        ? "∞"
-        : (saldoCiclo > 0 ? (saldoCiclo / diasDivCiclo).toFixed(1) : "0.0");
-      const cotaDiaTotal = contrato.kmLivre
-        ? "∞"
-        : (saldoTotal > 0 ? (saldoTotal / diasDivTotal).toFixed(1) : "0.0");
+      const ritmoMedio = isProprio
+        ? Math.round(kmNoMesAtual / ciclo.diasPassados)
+        : Math.round(kmTotalContrato / ciclo.diasPassados);
+      if (ritmoMedio > 0) ritmoMedioGlobal = ritmoMedio;
 
-      const ritmoMedio = Math.round(kmTotalContrato / ciclo.diasPassados);
-      // Projeção considera apenas os dias futuros além de hoje (evita duplicar o dia atual)
-      const diasFuturosContrato = Math.max(0, ciclo.diasRestTotal - 1);
-      const projecaoFinalKm = Math.round(kmTotalContrato + (ritmoMedio * diasFuturosContrato));
-      const sobraProjetada = ciclo.franquiaTotal - projecaoFinalKm;
+      $('badgeCarro').innerText = contrato.carro || "Veículo";
+      $('bannerCarro').innerText = `Veículo: ${contrato.carro} ${contrato.placa ? '• ' + contrato.placa : ''}`;
 
-      // Banner Superior (Cockpit)
-      if ($('badgeCarro')) $('badgeCarro').innerText = contrato.carro || "Veículo";
-      if ($('bannerCarro')) $('bannerCarro').innerText = `Veículo: ${contrato.carro} ${contrato.placa ? '• ' + contrato.placa : ''}`;
-      if ($('bannerCicloBadge')) {
+      if (isProprio) {
+        const custoFixoMes = (parseNum(contrato.seguroAno) + parseNum(contrato.ipvaAno) + parseNum(contrato.manutAno)) / 12;
+        const projecaoMes = Math.round(ritmoMedio * ciclo.diasTotais);
+        const tagMotor = isEV ? '⚡ Elétrico' : (contrato.propulsao === 'hev' ? '🔋 HEV' : (contrato.propulsao === 'hibrido' ? '🔌 Plug-in' : '⛽ Flex'));
+        $('bannerCicloBadge').innerText = `🏠 Próprio • ${tagMotor}`;
+        $('bannerSub').innerText = `Sem limite de franquia • Projeção do mês: ~${projecaoMes.toLocaleString('pt-BR')} km`;
+        $('bannerCotaLabel').innerText = "KM no Mês";
+        $('bannerCotaDia').innerText = `${kmNoMesAtual.toLocaleString('pt-BR')} km`;
+        $('bannerSaldoLabel').innerText = "Ritmo/Dia";
+        $('bannerSaldo').innerText = `${ritmoMedio} km/d`;
+        $('bannerSaldo').className = "text-xs font-bold text-emerald-400";
+        $('bannerPrazoLabel').innerText = "Fixo/Mês";
+        $('bannerPrazo').innerText = `R$ ${fmtBRL0(custoFixoMes)}`;
+        $('kpiKmContrato').innerText = `${kmAtualCarro.toLocaleString('pt-BR')} km com você`;
+
+        $('hudLbl1').innerText = "KM no Mês Atual";
+        $('hudCotaDia').innerText = kmNoMesAtual.toLocaleString('pt-BR');
+        $('hudCotaTotalSub').innerText = `Projeção mês: ~${projecaoMes.toLocaleString('pt-BR')} km`;
+        $('hudLbl2').innerText = "Custo Fixo / Mês";
+        $('hudSaldo').innerText = `R$ ${fmtBRL0(custoFixoMes)}`;
+        $('hudSaldo').className = "text-2xl font-extrabold font-num text-emerald-400 mt-1";
+        $('hudTotalFranquia').innerText = "Seguro + IPVA + Manut. ÷ 12";
+        $('hudLbl3').innerText = "Ritmo Médio";
+        $('hudRitmo').innerText = `${ritmoMedio}`;
+        $('hudProjecao').innerText = "km/dia neste mês";
+        $('hudProjecao').className = "text-[9px] text-cyan-400 font-bold";
+        $('hudLbl4').innerText = "Total com o Carro";
+        $('hudDias').innerText = kmAtualCarro.toLocaleString('pt-BR');
+        $('hudDataFim').innerText = `Desde odo ${parseNum(contrato.odoIni).toLocaleString('pt-BR')} km`;
+
+        $('cardCicloMensal').classList.add('hidden');
+        $('acoesLocadora').classList.add('hidden');
+        $('boxHistoricoRenovacoes').classList.add('hidden');
+      } else {
+        const saldoTotal = ciclo.franquiaTotal - kmTotalContrato;
+        const saldoCiclo = ciclo.franquiaAteCiclo - kmTotalContrato;
+        const cotaDiaCiclo = contrato.kmLivre ? "∞" : (saldoCiclo > 0 ? (saldoCiclo / Math.max(1, ciclo.diasRestCiclo)).toFixed(1) : "0.0");
+        const cotaDiaTotal = contrato.kmLivre ? "∞" : (saldoTotal > 0 ? (saldoTotal / Math.max(1, ciclo.diasRestTotal)).toFixed(1) : "0.0");
+        const diasFuturosContrato = Math.max(0, ciclo.diasRestTotal - 1);
+        const projecaoFinalKm = Math.round(kmTotalContrato + (ritmoMedio * diasFuturosContrato));
+        const sobraProjetada = ciclo.franquiaTotal - projecaoFinalKm;
+
         $('bannerCicloBadge').innerText = `${ciclo.labelBadge} • ${formatarDataCurta(ciclo.inicioCiclo)}–${formatarDataCurta(ciclo.fimCiclo)}`;
-      }
-      if ($('bannerSub')) {
-        if (contrato.kmLivre) {
-          $('bannerSub').innerText = `Aluguel KM Livre (∞) • Ritmo atual: ${ritmoMedio} km/dia • Devolução: ${formatarDataBR(ciclo.dFim)}`;
-        } else if (sobraProjetada >= 0) {
-          $('bannerSub').innerText = `Ritmo: ${ritmoMedio} km/dia • Projeção em ${formatarDataBR(ciclo.dFim)}: ~${projecaoFinalKm.toLocaleString('pt-BR')} km (Sobram ${sobraProjetada.toLocaleString('pt-BR')} km)`;
-        } else {
-          $('bannerSub').innerText = `⚠️ Ritmo: ${ritmoMedio} km/dia • Projeção em ${formatarDataBR(ciclo.dFim)}: ~${projecaoFinalKm.toLocaleString('pt-BR')} km (+${Math.abs(sobraProjetada).toLocaleString('pt-BR')} km acima)`;
-        }
-      }
+        $('bannerSub').innerText = contrato.kmLivre
+          ? `Aluguel KM Livre (∞) • Ritmo: ${ritmoMedio} km/dia • Devolução: ${formatarDataBR(ciclo.dFim)}`
+          : (sobraProjetada >= 0
+              ? `Ritmo: ${ritmoMedio} km/dia • Projeção em ${formatarDataBR(ciclo.dFim)}: ~${projecaoFinalKm.toLocaleString('pt-BR')} km (Sobram ${sobraProjetada.toLocaleString('pt-BR')} km)`
+              : `⚠️ Ritmo: ${ritmoMedio} km/dia • Projeção em ${formatarDataBR(ciclo.dFim)}: ~${projecaoFinalKm.toLocaleString('pt-BR')} km (+${Math.abs(sobraProjetada).toLocaleString('pt-BR')} km acima)`);
 
-      // Exibe sempre a Cota/Dia e o Saldo do Ciclo Atual no Cockpit
-      if ($('bannerCotaLabel')) $('bannerCotaLabel').innerText = (ciclo.isMensal && ciclo.totalMeses > 1) ? "Cota/Dia (Mês)" : "Cota/Dia";
-      if ($('bannerCotaDia')) $('bannerCotaDia').innerText = contrato.kmLivre ? "∞ km" : `${cotaDiaCiclo} km`;
-
-      if ($('bannerSaldoLabel')) $('bannerSaldoLabel').innerText = (ciclo.isMensal && ciclo.totalMeses > 1) ? "Saldo Mês" : "Saldo Total";
-      if ($('bannerSaldo')) {
+        $('bannerCotaLabel').innerText = (ciclo.isMensal && ciclo.totalMeses > 1) ? "Cota/Dia (Mês)" : "Cota/Dia";
+        $('bannerCotaDia').innerText = contrato.kmLivre ? "∞ km" : `${cotaDiaCiclo} km`;
+        $('bannerSaldoLabel').innerText = (ciclo.isMensal && ciclo.totalMeses > 1) ? "Saldo Mês" : "Saldo Total";
         $('bannerSaldo').innerText = contrato.kmLivre ? "KM Livre" : `${saldoCiclo.toLocaleString('pt-BR')} km`;
         $('bannerSaldo').className = (contrato.kmLivre || saldoCiclo >= 0) ? "text-xs font-bold text-emerald-400" : "text-xs font-bold text-rose-500";
-      }
+        $('bannerPrazoLabel').innerText = (ciclo.isMensal && ciclo.totalMeses > 1) ? "Ciclo / Total" : "Prazo";
+        $('bannerPrazo').innerText = (ciclo.isMensal && ciclo.totalMeses > 1) ? `${ciclo.diasRestCiclo}d / ${ciclo.diasRestTotal}d` : `${ciclo.diasRestCiclo} dia(s)`;
+        $('kpiKmContrato').innerText = `${kmTotalContrato.toLocaleString('pt-BR')} km no contrato`;
 
-      if ($('bannerPrazoLabel')) $('bannerPrazoLabel').innerText = (ciclo.isMensal && ciclo.totalMeses > 1) ? "Ciclo / Total" : "Prazo";
-      if ($('bannerPrazo')) {
-        $('bannerPrazo').innerText = (ciclo.isMensal && ciclo.totalMeses > 1)
-          ? `${ciclo.diasRestCiclo}d / ${ciclo.diasRestTotal}d`
-          : `${ciclo.diasRestCiclo} dia(s)`;
-      }
-      if ($('kpiKmContrato')) $('kpiKmContrato').innerText = `${kmTotalContrato.toLocaleString('pt-BR')} km no contrato`;
-
-      // HUD Aba Aluguel
-      if ($('hudCotaDia')) $('hudCotaDia').innerText = cotaDiaCiclo;
-      if ($('hudCotaTotalSub')) {
-        $('hudCotaTotalSub').innerText = (!contrato.kmLivre && ciclo.isMensal && ciclo.totalMeses > 1)
-          ? `Média contrato todo: ${cotaDiaTotal} km/d`
-          : "km por dia permitidos";
-      }
-      if ($('hudSaldo')) {
+        $('hudLbl1').innerText = "Cota/Dia (Ciclo)";
+        $('hudCotaDia').innerText = cotaDiaCiclo;
+        $('hudCotaTotalSub').innerText = (!contrato.kmLivre && ciclo.isMensal && ciclo.totalMeses > 1) ? `Média contrato todo: ${cotaDiaTotal} km/d` : "km por dia permitidos";
+        $('hudLbl2').innerText = "Saldo Total Franquia";
         $('hudSaldo').innerText = contrato.kmLivre ? "∞" : saldoTotal.toLocaleString('pt-BR');
-        $('hudSaldo').className = (contrato.kmLivre || saldoTotal >= 0)
-          ? "text-2xl font-extrabold font-num text-emerald-400 mt-1"
-          : "text-2xl font-extrabold font-num text-rose-500 mt-1";
-      }
-      if ($('hudTotalFranquia')) {
-        $('hudTotalFranquia').innerText = contrato.kmLivre
-          ? "Sem limite de KM"
-          : `Total: ${ciclo.franquiaTotal.toLocaleString('pt-BR')} km (${ciclo.isMensal ? contrato.mesesContrato + 'x ' + parseNum(contrato.franquiaMensal).toLocaleString('pt-BR') : 'Diário'})`;
-      }
-      if ($('hudRitmo')) $('hudRitmo').innerText = ritmoMedio;
-      if ($('hudProjecao')) {
-        if (contrato.kmLivre) {
-          $('hudProjecao').innerText = `Projeção: ~${projecaoFinalKm.toLocaleString('pt-BR')} km`;
-          $('hudProjecao').className = "text-[9px] text-cyan-400 font-bold";
-        } else {
-          $('hudProjecao').innerText = `Projeção: ~${projecaoFinalKm.toLocaleString('pt-BR')} km`;
-          $('hudProjecao').className = sobraProjetada >= 0 ? "text-[9px] text-emerald-400 font-bold" : "text-[9px] text-rose-400 font-bold";
-        }
-      }
-      if ($('hudDias')) $('hudDias').innerText = ciclo.diasRestTotal;
-      if ($('hudDataFim')) $('hudDataFim').innerText = `Devolução: ${formatarDataBR(ciclo.dFim)}`;
+        $('hudSaldo').className = (contrato.kmLivre || saldoTotal >= 0) ? "text-2xl font-extrabold font-num text-emerald-400 mt-1" : "text-2xl font-extrabold font-num text-rose-500 mt-1";
+        $('hudTotalFranquia').innerText = contrato.kmLivre ? "Sem limite de KM" : `Total: ${ciclo.franquiaTotal.toLocaleString('pt-BR')} km (${ciclo.isMensal ? contrato.mesesContrato + 'x ' + parseNum(contrato.franquiaMensal).toLocaleString('pt-BR') : 'Diário'})`;
+        $('hudLbl3').innerText = "Ritmo Médio";
+        $('hudRitmo').innerText = ritmoMedio;
+        $('hudProjecao').innerText = `Projeção: ~${projecaoFinalKm.toLocaleString('pt-BR')} km`;
+        $('hudProjecao').className = (contrato.kmLivre || sobraProjetada >= 0) ? "text-[9px] text-emerald-400 font-bold" : "text-[9px] text-rose-400 font-bold";
+        $('hudLbl4').innerText = "Dias Restantes";
+        $('hudDias').innerText = ciclo.diasRestTotal;
+        $('hudDataFim').innerText = `Devolução: ${formatarDataBR(ciclo.dFim)}`;
 
-      // Card de Ciclo Mensal (30 dias completos)
-      const cardCiclo = $('cardCicloMensal');
-      if (cardCiclo) {
+        $('acoesLocadora').classList.remove('hidden');
+
         if (ciclo.isMensal) {
-          cardCiclo.classList.remove('hidden');
+          $('cardCicloMensal').classList.remove('hidden');
           $('cicloBadgeHud').innerText = ciclo.labelBadge;
-
-          let msgVirada = "";
-          if (ciclo.emDiasExtras) {
-            msgVirada = ciclo.diasRestCiclo <= 1
-              ? `Último dia da prorrogação (${formatarDataBR(ciclo.fimCiclo)})`
-              : `Restam ${ciclo.diasRestCiclo} dia(s) na prorrogação`;
-          } else if (ciclo.cicloAtual < ciclo.totalMeses) {
-            msgVirada = ciclo.diasRestCiclo <= 1
-              ? `Último dia do ciclo • Vira amanhã (${formatarDataCurta(ciclo.proxVirada)})`
-              : `Restam ${ciclo.diasRestCiclo} dia(s) • Próximo mês inicia em ${formatarDataCurta(ciclo.proxVirada)}`;
-          } else {
-            msgVirada = ciclo.diasRestCiclo <= 1
-              ? `Último dia do contrato (${formatarDataBR(ciclo.fimCiclo)})`
-              : `Restam ${ciclo.diasRestCiclo} dia(s) até ${formatarDataCurta(ciclo.fimCiclo)}`;
-          }
-
+          let msgVirada = ciclo.emDiasExtras
+            ? (ciclo.diasRestCiclo <= 1 ? `Último dia da prorrogação` : `Restam ${ciclo.diasRestCiclo} dia(s) na prorrogação`)
+            : (ciclo.cicloAtual < ciclo.totalMeses
+                ? (ciclo.diasRestCiclo <= 1 ? `Último dia do ciclo • Vira amanhã (${formatarDataCurta(ciclo.proxVirada)})` : `Restam ${ciclo.diasRestCiclo} dia(s) • Próximo mês inicia em ${formatarDataCurta(ciclo.proxVirada)}`)
+                : (ciclo.diasRestCiclo <= 1 ? `Último dia do contrato (${formatarDataBR(ciclo.fimCiclo)})` : `Restam ${ciclo.diasRestCiclo} dia(s) até ${formatarDataCurta(ciclo.fimCiclo)}`));
           $('cicloPeriodoTxt').innerText = `Período: ${formatarDataBR(ciclo.inicioCiclo)} até ${formatarDataBR(ciclo.fimCiclo)} • ${msgVirada}`;
           if (contrato.kmLivre) {
             $('cicloSaldoTxt').innerText = "KM Livre";
-            $('cicloTetoTxt').innerText = `Rodados no contrato: ${kmTotalContrato.toLocaleString('pt-BR')} km`;
-            const pctTempo = Math.min(100, Math.max(0, Math.round(((30 - ciclo.diasRestCiclo) / 30) * 100)));
-            $('cicloBarraProgresso').style.width = `${pctTempo}%`;
+            $('cicloTetoTxt').innerText = `Rodados: ${kmTotalContrato.toLocaleString('pt-BR')} km`;
+            $('cicloBarraProgresso').style.width = `${Math.min(100, Math.max(0, Math.round(((30 - ciclo.diasRestCiclo) / 30) * 100)))}%`;
           } else {
             $('cicloSaldoTxt').innerText = `${saldoCiclo >= 0 ? '+' : ''}${saldoCiclo.toLocaleString('pt-BR')} km`;
             $('cicloSaldoTxt').className = saldoCiclo >= 0 ? "text-sm font-extrabold text-emerald-400" : "text-sm font-extrabold text-rose-400";
             $('cicloTetoTxt').innerText = `Meta até fim do ${ciclo.labelBadge}: ${ciclo.franquiaAteCiclo.toLocaleString('pt-BR')} km`;
-            const pctUso = ciclo.franquiaAteCiclo > 0 ? Math.min(100, Math.round((kmTotalContrato / ciclo.franquiaAteCiclo) * 100)) : 0;
-            $('cicloBarraProgresso').style.width = `${pctUso}%`;
+            $('cicloBarraProgresso').style.width = `${ciclo.franquiaAteCiclo > 0 ? Math.min(100, Math.round((kmTotalContrato / ciclo.franquiaAteCiclo) * 100)) : 0}%`;
           }
         } else {
-          cardCiclo.classList.add('hidden');
+          $('cardCicloMensal').classList.add('hidden');
         }
+        renderListaRenovacoes();
       }
 
-      renderListaRenovacoes();
-
-      // Cálculo Financeiro: Gasto do Ciclo vs Semana (Seg a Dom)
+      // Gastos Financeiros
       const hoje = new Date();
       const hojeZero = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-      const diaDaSemana = hojeZero.getDay();
-      const diasDesdeSegunda = diaDaSemana === 0 ? 6 : diaDaSemana - 1;
+      const diaSem = hojeZero.getDay();
       const segundaFeiraAtual = new Date(hojeZero);
-      segundaFeiraAtual.setDate(hojeZero.getDate() - diasDesdeSegunda);
-      segundaFeiraAtual.setHours(0, 0, 0, 0);
+      segundaFeiraAtual.setDate(hojeZero.getDate() - (diaSem === 0 ? 6 : diaSem - 1));
 
-      let gastoCiclo = 0;
-      let gastoTotalContrato = 0;
-      let gastoSemanal = 0;
-      let litrosAbastecidosNoCarroAtual = 0;
-      let precoMaisRecente = null;
+      let gastoCiclo = 0, gastoTotalPeriodo = 0, gastoSemanal = 0, unidadesInseridasCarro = 0, precoMaisRecente = null;
       const odoIniCarro = parseNum(contrato.odoIni);
 
       telemetria.forEach(r => {
         const v = parseNum(r.Valor);
         const l = parseNum(r.Litros);
         const odo = parseNum(r.Odometro);
+        const regEV = r.Combustivel === 'Energia (kWh)';
 
-        if (l > 0 && v > 0 && precoMaisRecente === null) {
-          precoMaisRecente = v / l;
-        }
-
-        if (odo > odoIniCarro && l > 0) {
-          litrosAbastecidosNoCarroAtual += l;
-        }
+        if (l > 0 && v > 0 && precoMaisRecente === null && (!isEV ? !regEV : regEV)) precoMaisRecente = v / l;
+        if (odo > odoIniCarro && l > 0 && (!isEV ? !regEV : regEV)) unidadesInseridasCarro += l;
 
         const dReg = parseDataLocal(r.Data);
         if (dReg) {
-          if (dReg >= ciclo.dIni) {
-            gastoTotalContrato += v;
-          }
-          if (dReg >= ciclo.inicioCiclo && dReg <= ciclo.fimCiclo) {
-            gastoCiclo += v;
-          }
-          if (dReg >= segundaFeiraAtual) {
-            gastoSemanal += v;
-          }
+          if (dReg >= ciclo.dIni) gastoTotalPeriodo += v;
+          if (dReg >= ciclo.inicioCiclo && dReg <= ciclo.fimCiclo) gastoCiclo += v;
+          if (dReg >= segundaFeiraAtual) gastoSemanal += v;
         } else {
-          gastoTotalContrato += v;
+          gastoTotalPeriodo += v;
           gastoCiclo += v;
         }
       });
 
-      if (precoMaisRecente !== null) ultimoPrecoLitro = precoMaisRecente;
+      if (precoMaisRecente !== null && !isEV) ultimoPrecoLitro = precoMaisRecente;
 
-      // Média Real + Cores da Montadora
-      const capTanque = parseNum(contrato.tanque, 50);
-      const lAtual = Math.max(0, Math.min(capTanque, litrosTanque));
-      const metaVW = obterMetaMontadoraAtual();
-      const litrosConsumidosCarroAtual = (capTanque - lAtual) + litrosAbastecidosNoCarroAtual;
+      const cap = obterCapacidadePrincipal();
+      const lAtual = Math.max(0, Math.min(cap, litrosTanque));
+      const metaRef = obterMetaMontadoraAtual();
+      const consumidoCarro = (cap - lAtual) + unidadesInseridasCarro;
+      const unid = isEV ? "km/kWh" : "km/l";
 
-      const elKpiKmL = $('kpiKmL');
-      const elBadgeMedia = $('badgeStatusMedia');
-      const elKpiL100 = $('kpiL100');
+      $('kpiLabelMedia').innerText = isEV ? "Média (km/kWh)" : "Média Real";
+      if (kmAtualCarro > 0 && consumidoCarro > 0.1) {
+        mediaKmLAtual = kmAtualCarro / consumidoCarro;
+        $('kpiKmL').innerText = mediaKmLAtual.toFixed(1);
+        $('kpiL100').innerText = isEV
+          ? `${(100 / mediaKmLAtual).toFixed(1)} kWh/100km • Meta: ${metaRef.toFixed(1)}`
+          : `${(100 / mediaKmLAtual).toFixed(1)} L/100km • Meta: ${metaRef.toFixed(1)}`;
 
-      if (kmAtualCarro > 0 && litrosConsumidosCarroAtual > 0.1) {
-        mediaKmLAtual = kmAtualCarro / litrosConsumidosCarroAtual;
-        if (elKpiKmL) elKpiKmL.innerText = mediaKmLAtual.toFixed(1);
-        if (elKpiL100) elKpiL100.innerText = `${(100 / mediaKmLAtual).toFixed(1)} L/100km • Meta VW: ${metaVW.toFixed(1)}`;
-
-        if (mediaKmLAtual < metaVW * 0.85) {
-          elKpiKmL.className = "text-2xl font-extrabold font-num text-rose-500 mt-1";
-          elBadgeMedia.className = "px-1.5 py-0.2 rounded font-num text-[8px] bg-rose-500/15 text-rose-400 border border-rose-500/30";
-          elBadgeMedia.innerText = "Abaixo da VW";
-        } else if (mediaKmLAtual <= metaVW * 1.08) {
-          elKpiKmL.className = "text-2xl font-extrabold font-num text-nivus mt-1";
-          elBadgeMedia.className = "px-1.5 py-0.2 rounded font-num text-[8px] badge-nivus";
-          elBadgeMedia.innerText = "Padrão Nivus";
+        if (mediaKmLAtual < metaRef * 0.85) {
+          $('kpiKmL').className = "text-2xl font-extrabold font-num text-rose-500 mt-1";
+          $('badgeStatusMedia').className = "px-1.5 py-0.2 rounded font-num text-[8px] bg-rose-500/15 text-rose-400 border border-rose-500/30";
+          $('badgeStatusMedia').innerText = "Abaixo Ref.";
+        } else if (mediaKmLAtual <= metaRef * 1.08) {
+          $('kpiKmL').className = "text-2xl font-extrabold font-num text-nivus mt-1";
+          $('badgeStatusMedia').className = "px-1.5 py-0.2 rounded font-num text-[8px] badge-nivus";
+          $('badgeStatusMedia').innerText = "No Padrão";
         } else {
-          elKpiKmL.className = "text-2xl font-extrabold font-num text-emerald-400 mt-1";
-          elBadgeMedia.className = "px-1.5 py-0.2 rounded font-num text-[8px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-          elBadgeMedia.innerText = "Acima da VW";
+          $('kpiKmL').className = "text-2xl font-extrabold font-num text-emerald-400 mt-1";
+          $('badgeStatusMedia').className = "px-1.5 py-0.2 rounded font-num text-[8px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+          $('badgeStatusMedia').innerText = "Acima Ref.";
         }
       } else {
-        mediaKmLAtual = metaVW;
-        if (elKpiKmL) {
-          elKpiKmL.innerText = `${metaVW.toFixed(1)}*`;
-          elKpiKmL.className = "text-2xl font-extrabold font-num text-nivus mt-1";
-        }
-        if (elBadgeMedia) {
-          elBadgeMedia.className = "px-1.5 py-0.2 rounded font-num text-[8px] badge-nivus";
-          elBadgeMedia.innerText = "Ref. Montadora";
-        }
-        if (elKpiL100) elKpiL100.innerText = `Meta VW (${contrato.pctEtanol}% Eta): ${metaVW.toFixed(1)} km/l`;
+        mediaKmLAtual = metaRef;
+        $('kpiKmL').innerText = `${metaRef.toFixed(1)}*`;
+        $('kpiKmL').className = "text-2xl font-extrabold font-num text-nivus mt-1";
+        $('badgeStatusMedia').className = "px-1.5 py-0.2 rounded font-num text-[8px] badge-nivus";
+        $('badgeStatusMedia').innerText = "Referência";
+        $('kpiL100').innerText = `Meta: ${metaRef.toFixed(1)} ${unid}`;
       }
 
-      if ($('badgeCicloGasto')) $('badgeCicloGasto').innerText = ciclo.isMensal ? `MÊS ${ciclo.cicloAtual}/${ciclo.totalMeses}` : "DIÁRIO";
-      if ($('kpiGastoTotal')) $('kpiGastoTotal').innerText = gastoCiclo.toFixed(2).replace('.', ',');
-      if ($('kpiGastoSemana')) $('kpiGastoSemana').innerText = `Semana: R$ ${gastoSemanal.toFixed(2).replace('.', ',')}`;
-      if ($('kpiCustoKm')) $('kpiCustoKm').innerText = kmTotalContrato > 0 && gastoTotalContrato > 0 ? (gastoTotalContrato / kmTotalContrato).toFixed(2).replace('.', ',') : "0,00";
+      $('kpiLabelGasto').innerText = isProprio ? "Gasto no Mês" : "Gasto no Ciclo";
+      $('badgeCicloGasto').innerText = isProprio ? "MÊS" : (ciclo.isMensal ? `MÊS ${ciclo.cicloAtual}/${ciclo.totalMeses}` : "DIÁRIO");
+      $('kpiGastoTotal').innerText = fmtBRL(gastoCiclo);
+      $('kpiGastoSemana').innerText = `Semana: R$ ${fmtBRL(gastoSemanal)}`;
+
+      const baseKmCusto = isProprio ? (kmNoMesAtual > 0 ? kmNoMesAtual : kmAtualCarro) : kmTotalContrato;
+      const baseGastoCusto = isProprio ? gastoCiclo : gastoTotalPeriodo;
+      $('kpiCustoKm').innerText = baseKmCusto > 0 && baseGastoCusto > 0 ? fmtBRL(baseGastoCusto / baseKmCusto) : "0,00";
 
       renderTabela();
       renderCluster();
@@ -1587,12 +1909,8 @@
     function renderListaRenovacoes() {
       const box = $('boxHistoricoRenovacoes');
       const lista = $('listaRenovacoes');
-      if (!box || !lista) return;
       const renovs = contrato.renovacoes || [];
-      if (renovs.length === 0) {
-        box.classList.add('hidden');
-        return;
-      }
+      if (renovs.length === 0) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       lista.innerHTML = renovs.map((rv, idx) => `
         <div class="flex items-center justify-between p-2 rounded-lg bg-black/25 border border-white/5">
@@ -1602,32 +1920,25 @@
             <span class="text-[9px] text-slate-400 block">${formatarDataBR(rv.data)} • Nova devolução: ${formatarDataBR(rv.novaDataFim)}</span>
           </div>
           <button onclick="desfazerRenovacao(${idx})" class="text-[10px] text-rose-400 hover:text-rose-300 px-2 py-1 rounded bg-rose-500/10 cursor-pointer">Desfazer</button>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     function renderTabela() {
-      const mob = $('listaMobile'); const dsk = $('tabelaDesktop');
+      const mob = $('listaMobile'), dsk = $('tabelaDesktop');
       if (!mob || !dsk) return;
-      mob.innerHTML = ''; dsk.innerHTML = '';
-
       if (telemetria.length === 0) {
         mob.innerHTML = '<div class="text-center py-6 text-slate-400 text-[11px]">Nenhum registro.</div>';
         dsk.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-slate-400">Nenhum registro.</td></tr>';
         return;
       }
 
-      let htmlMob = '';
-      let htmlDsk = '';
-
+      let htmlMob = '', htmlDsk = '';
       telemetria.forEach((r, idx) => {
         const d = formatarDataBR(r.Data);
         const isC = parseNum(r.Litros) === 0;
-        const odo = parseNum(r.Odometro);
-        const delta = parseNum(r.KmRodado);
-        const lit = parseNum(r.Litros);
-        const val = parseNum(r.Valor);
-        const kml = parseNum(r.KmPorLitro);
+        const isKwh = r.Combustivel === 'Energia (kWh)';
+        const unidVol = isKwh ? ' kWh' : 'L';
+        const odo = parseNum(r.Odometro), delta = parseNum(r.KmRodado), lit = parseNum(r.Litros), val = parseNum(r.Valor), kml = parseNum(r.KmPorLitro);
         
         htmlMob += `
           <div class="p-3 flex items-center justify-between">
@@ -1635,11 +1946,9 @@
               <div class="flex items-center space-x-2">
                 <b class="text-white">${odo.toLocaleString('pt-BR')} km</b>
                 <span class="text-emerald-400 font-bold">+${delta} km</span>
-                <span class="px-1.5 py-0.2 rounded text-[8px] font-bold ${isC ? 'bg-white/10 text-slate-400' : 'bg-emerald-500/10 text-emerald-400'}">${isC ? 'KM Dia' : r.Combustivel}</span>
+                <span class="px-1.5 py-0.2 rounded text-[8px] font-bold ${isC ? 'bg-white/10 text-slate-400' : (isKwh ? 'badge-nivus' : 'bg-emerald-500/10 text-emerald-400')}">${isC ? 'KM Dia' : (isKwh ? '⚡ kWh' : r.Combustivel)}</span>
               </div>
-              <div class="text-[10px] text-slate-400 mt-0.5">
-                ${d} ${isC ? '' : `• ${lit.toFixed(1)}L • R$ ${val.toFixed(2)}`}
-              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${d} ${isC ? '' : `• ${lit.toFixed(1)}${unidVol} • R$ ${val.toFixed(2)}`}</div>
             </div>
             <button onclick="apagarLinha(${idx})" class="p-1.5 rounded bg-rose-500/10 text-rose-400 text-xs cursor-pointer">🗑️</button>
           </div>`;
@@ -1650,13 +1959,12 @@
             <td class="py-2.5 px-3 font-bold">${odo.toLocaleString('pt-BR')}</td>
             <td class="py-2.5 px-3 text-emerald-400 font-bold">+${delta}</td>
             <td class="py-2.5 px-3">${isC ? 'KM Dia' : r.Combustivel}</td>
-            <td class="py-2.5 px-3">${isC ? '--' : lit.toFixed(1)}</td>
+            <td class="py-2.5 px-3">${isC ? '--' : lit.toFixed(1) + unidVol}</td>
             <td class="py-2.5 px-3 font-bold">${isC ? '--' : 'R$ ' + val.toFixed(2)}</td>
             <td class="py-2.5 px-3 text-emerald-400 font-bold">${isC || kml === 0 ? '--' : kml.toFixed(1)}</td>
             <td class="py-2.5 px-3 text-center"><button onclick="apagarLinha(${idx})" class="text-rose-400 hover:text-white cursor-pointer">🗑️</button></td>
           </tr>`;
       });
-
       mob.innerHTML = htmlMob;
       dsk.innerHTML = htmlDsk;
     }
@@ -1665,22 +1973,15 @@
       if (!confirm("Excluir este lançamento?")) return;
       const removido = telemetria[idx];
       if (!removido) return;
-
       telemetria.splice(idx, 1);
       atualizarCacheLocal();
       renderUI();
-
-      await enviarPostBackground({
-        action: "delete",
-        odometro: removido.Odometro,
-        rowIndex: removido._rowIndex
-      });
+      await enviarPostBackground({ action: "delete", odometro: removido.Odometro, rowIndex: removido._rowIndex });
       carregarNuvem();
     }
 
     function calcularFlex() {
-      const g = parseNum($('flexGas').value);
-      const e = parseNum($('flexEta').value);
+      const g = parseNum($('flexGas').value), e = parseNum($('flexEta').value);
       if (!g || !e) return;
       const r = (e / g) * 100;
       $('txtFlexRatio').innerText = `Paridade: ${r.toFixed(1)}% (Ideal até 70,3%)`;
@@ -1698,18 +1999,16 @@
     function alternarModoGrafico(modo) {
       modoGrafico = modo;
       const ciclo = calcularEstadoCiclo(contrato);
+      $('btnGrafEficiencia').className = modo === 'eficiencia' ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer" : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
+      $('btnGrafFranquia').className = modo === 'franquia' ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer" : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
       if (modo === 'eficiencia') {
-        $('btnGrafEficiencia').className = "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer";
-        $('btnGrafFranquia').className = "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
-        $('tituloGrafico').innerText = "Telemetria: Eficiência Real vs. Padrão VW";
-        $('subtituloGrafico').innerText = "Linha Azul (Consumo KM/L) comparada à Meta da Montadora (Tracejada) e KMs por trecho";
+        $('tituloGrafico').innerText = "Telemetria: Eficiência Real vs. Referência";
+        $('subtituloGrafico').innerText = "Linha Azul (Seu Carro) comparada à Meta (Tracejada) e KMs por trecho";
       } else {
-        $('btnGrafFranquia').className = "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer";
-        $('btnGrafEficiencia').className = "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
-        $('tituloGrafico').innerText = contrato.kmLivre
-          ? "Curva de Quilometragem Acumulada (KM Livre)"
-          : `Controle de Franquia: Evolução rumo aos ${ciclo.franquiaTotal.toLocaleString('pt-BR')} km`;
-        $('subtituloGrafico').innerText = "Quilometragem acumulada no contrato vs. Meta do Ciclo e Teto da Franquia";
+        $('tituloGrafico').innerText = (ciclo.isProprio || contrato.kmLivre)
+          ? "Evolução de Quilometragem Acumulada"
+          : `Controle de Franquia: Rumo aos ${ciclo.franquiaTotal.toLocaleString('pt-BR')} km`;
+        $('subtituloGrafico').innerText = (ciclo.isProprio || contrato.kmLivre) ? "Quilometragem acumulada ao longo do tempo" : "Quilometragem acumulada vs. Meta do Ciclo e Teto da Franquia";
       }
       renderGrafico();
     }
@@ -1718,173 +2017,81 @@
       try {
         const canvas = $('graficoEvolucao');
         if (!canvas || typeof Chart === 'undefined') return;
-        const ctx = canvas.getContext('2d');
+        if (chartInst) { chartInst.destroy(); chartInst = null; }
         const cron = telemetria.slice().reverse();
-
-        if (chartInst) {
-          chartInst.destroy();
-          chartInst = null;
-        }
-
         const labels = cron.map(r => formatarDataBR(r.Data).slice(0, 5));
-        const metaVW = obterMetaMontadoraAtual();
+        const metaRef = obterMetaMontadoraAtual();
         const ciclo = calcularEstadoCiclo(contrato);
 
         if (modoGrafico === 'eficiencia') {
-          const dadosKmL = cron.map(r => {
-            const kmlReg = parseNum(r.KmPorLitro);
-            if (kmlReg >= 4 && kmlReg <= 25) return kmlReg;
-            return Number(mediaKmLAtual.toFixed(1));
-          });
-          const linhaMeta = cron.map(() => Number(metaVW.toFixed(1)));
-          const barrasKm = cron.map(r => parseNum(r.KmRodado));
-
-          chartInst = new Chart(ctx, {
+          chartInst = new Chart(canvas.getContext('2d'), {
             type: 'bar',
             data: {
-              labels: labels,
+              labels,
               datasets: [
-                {
-                  type: 'line',
-                  label: 'Consumo (KM/L)',
-                  data: dadosKmL,
-                  borderColor: '#00C8FF',
-                  backgroundColor: 'rgba(0, 200, 255, 0.15)',
-                  borderWidth: 2.5,
-                  pointBackgroundColor: '#00C8FF',
-                  pointRadius: 3,
-                  tension: 0.35,
-                  yAxisID: 'y'
-                },
-                {
-                  type: 'line',
-                  label: `Meta VW (${metaVW.toFixed(1)} km/l)`,
-                  data: linhaMeta,
-                  borderColor: '#10B981',
-                  borderDash: [5, 5],
-                  borderWidth: 1.5,
-                  pointRadius: 0,
-                  fill: false,
-                  yAxisID: 'y'
-                },
-                {
-                  type: 'bar',
-                  label: 'KM no Trecho',
-                  data: barrasKm,
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  borderRadius: 4,
-                  yAxisID: 'y1'
-                }
+                { type: 'line', label: contrato.propulsao === 'eletrico' ? 'Consumo (km/kWh)' : 'Consumo (KM/L)', data: cron.map(r => { const k = parseNum(r.KmPorLitro); return (k >= 3 && k <= 25) ? k : Number(mediaKmLAtual.toFixed(1)); }), borderColor: '#00C8FF', backgroundColor: 'rgba(0,200,255,0.15)', borderWidth: 2.5, pointBackgroundColor: '#00C8FF', pointRadius: 3, tension: 0.35, yAxisID: 'y' },
+                { type: 'line', label: `Referência (${metaRef.toFixed(1)})`, data: cron.map(() => Number(metaRef.toFixed(1))), borderColor: '#10B981', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false, yAxisID: 'y' },
+                { type: 'bar', label: 'KM no Trecho', data: cron.map(r => parseNum(r.KmRodado)), backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, yAxisID: 'y1' }
               ]
             },
             options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              resizeDelay: 200,
-              plugins: {
-                legend: { labels: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 }, boxWidth: 12 } }
-              },
+              responsive: true, maintainAspectRatio: false, resizeDelay: 200,
+              plugins: { legend: { labels: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 }, boxWidth: 12 } } },
               scales: {
                 x: { ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 } }, grid: { display: false } },
-                y: {
-                  position: 'left',
-                  suggestedMin: 5,
-                  suggestedMax: 16,
-                  ticks: { color: '#00C8FF', font: { family: 'JetBrains Mono', size: 9 } },
-                  grid: { color: 'rgba(255,255,255,0.05)' }
-                },
-                y1: {
-                  position: 'right',
-                  ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 } },
-                  grid: { drawOnChartArea: false }
-                }
+                y: { position: 'left', suggestedMin: 4, suggestedMax: 16, ticks: { color: '#00C8FF', font: { family: 'JetBrains Mono', size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y1: { position: 'right', ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 } }, grid: { drawOnChartArea: false } }
               }
             }
           });
         } else {
           let acum = 0;
-          const curvaKm = cron.map(r => {
-            acum += parseNum(r.KmRodado);
-            return acum;
-          });
-
-          const datasets = [
-            {
-              label: 'KM Acumulado no Contrato',
-              data: curvaKm,
-              borderColor: '#00C8FF',
-              backgroundColor: 'rgba(0, 200, 255, 0.12)',
-              fill: true,
-              borderWidth: 2.5,
-              tension: 0.25
-            }
-          ];
-
-          if (!contrato.kmLivre) {
+          const curvaKm = cron.map(r => { acum += parseNum(r.KmRodado); return acum; });
+          const datasets = [{ label: 'KM Acumulado', data: curvaKm, borderColor: '#00C8FF', backgroundColor: 'rgba(0,200,255,0.12)', fill: true, borderWidth: 2.5, tension: 0.25 }];
+          if (!ciclo.isProprio && !contrato.kmLivre) {
             if (ciclo.isMensal && ciclo.totalMeses > 1 && ciclo.franquiaAteCiclo < ciclo.franquiaTotal) {
-              datasets.push({
-                label: `Meta ${ciclo.labelBadge} (${ciclo.franquiaAteCiclo.toLocaleString('pt-BR')} km)`,
-                data: cron.map(() => ciclo.franquiaAteCiclo),
-                borderColor: '#10B981',
-                borderDash: [4, 4],
-                borderWidth: 1.5,
-                pointRadius: 0,
-                fill: false
-              });
+              datasets.push({ label: `Meta ${ciclo.labelBadge} (${ciclo.franquiaAteCiclo.toLocaleString('pt-BR')} km)`, data: cron.map(() => ciclo.franquiaAteCiclo), borderColor: '#10B981', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
             }
-            datasets.push({
-              label: `Teto Contrato (${ciclo.franquiaTotal.toLocaleString('pt-BR')} km)`,
-              data: cron.map(() => ciclo.franquiaTotal),
-              borderColor: '#EF4444',
-              borderDash: [6, 4],
-              borderWidth: 1.5,
-              pointRadius: 0,
-              fill: false
-            });
+            datasets.push({ label: `Teto Contrato (${ciclo.franquiaTotal.toLocaleString('pt-BR')} km)`, data: cron.map(() => ciclo.franquiaTotal), borderColor: '#EF4444', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
           }
-
-          chartInst = new Chart(ctx, {
-            type: 'line',
-            data: { labels: labels, datasets: datasets },
+          chartInst = new Chart(canvas.getContext('2d'), {
+            type: 'line', data: { labels, datasets },
             options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              resizeDelay: 200,
-              plugins: {
-                legend: { labels: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 }, boxWidth: 12 } }
-              },
+              responsive: true, maintainAspectRatio: false, resizeDelay: 200,
+              plugins: { legend: { labels: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 }, boxWidth: 12 } } },
               scales: {
                 x: { ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 } }, grid: { display: false } },
-                y: {
-                  suggestedMin: 0,
-                  suggestedMax: contrato.kmLivre ? Math.max(500, acum * 1.2) : Math.max(ciclo.franquiaTotal * 1.05, acum * 1.1),
-                  ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 9 } },
-                  grid: { color: 'rgba(255,255,255,0.05)' }
-                }
+                y: { suggestedMin: 0, suggestedMax: (ciclo.isProprio || contrato.kmLivre) ? Math.max(500, acum * 1.2) : Math.max(ciclo.franquiaTotal * 1.05, acum * 1.1), ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
               }
             }
           });
         }
-      } catch (err) {
-        console.warn("Aviso Chart:", err);
-      }
+      } catch (err) {}
+    }
+
+    // =========================================================
+    // CONFIGURAÇÃO DO VEÍCULO (PRÓPRIO / MENSAL / DIÁRIO)
+    // =========================================================
+    function atualizarCamposPropulsao() {
+      const p = $('cfgPropulsao') ? $('cfgPropulsao').value : 'flex';
+      if ($('wrapCfgTanque')) $('wrapCfgTanque').classList.toggle('hidden', p === 'eletrico');
+      if ($('wrapCfgBateria')) $('wrapCfgBateria').classList.toggle('hidden', p === 'flex' || p === 'hev');
     }
 
     function setTipoContratoForm(tipo) {
       tipoContratoForm = tipo;
-      const isMensal = tipo === 'mensal';
+      const isProprio = tipo === 'proprio', isMensal = tipo === 'mensal', isDiario = tipo === 'diario';
+      $('btnTipoProprio').className = isProprio ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer" : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
+      $('btnTipoMensal').className = isMensal ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer" : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
+      $('btnTipoDiario').className = isDiario ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer" : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
 
-      $('btnTipoMensal').className = isMensal
-        ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer"
-        : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
-      $('btnTipoDiario').className = !isMensal
-        ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer"
-        : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
-
+      document.querySelectorAll('.campo-proprio').forEach(el => el.classList.toggle('hidden', !isProprio));
+      document.querySelectorAll('.campo-aluguel').forEach(el => el.classList.toggle('hidden', isProprio));
       document.querySelectorAll('.campo-mensal').forEach(el => el.classList.toggle('hidden', !isMensal));
-      document.querySelectorAll('.campo-diario').forEach(el => el.classList.toggle('hidden', isMensal));
+      document.querySelectorAll('.campo-diario').forEach(el => el.classList.toggle('hidden', !isDiario));
 
-      recalcularDatasFormContrato();
+      if ($('lblCfgOdoIni')) $('lblCfgOdoIni').innerText = isProprio ? "Odômetro na Compra" : "Odo Retirada";
+      if (!isProprio) recalcularDatasFormContrato();
     }
 
     function toggleKmLivreForm() {
@@ -1897,45 +2104,33 @@
     }
 
     function recalcularDatasFormContrato() {
+      if (tipoContratoForm === 'proprio') return;
       const dataIni = $('cfgDataIni') ? $('cfgDataIni').value : "";
       if (!dataIni) return;
-
       const livre = $('cfgKmLivre') && $('cfgKmLivre').checked;
-
       if (tipoContratoForm === 'mensal') {
         const meses = Math.max(1, parseNum($('cfgMeses').value, 1));
         const diasExt = Math.max(0, parseNum($('cfgDiasExtras').value, 0));
         const franqMes = Math.max(0, parseNum($('cfgFranquiaMensal').value, 2000));
-        const totalDias = (meses * 30) + diasExt;
-
-        $('cfgDataFim').value = adicionarDiasISO(dataIni, totalDias);
-        if (!livre) {
-          $('cfgFranquia').value = (meses * franqMes) + parseNum(contrato.franquiaExtra, 0);
-        }
+        $('cfgDataFim').value = adicionarDiasISO(dataIni, (meses * 30) + diasExt);
+        if (!livre) $('cfgFranquia').value = (meses * franqMes) + parseNum(contrato.franquiaExtra, 0);
       } else {
-        const diarias = Math.max(1, parseNum($('cfgDiasDiario').value, 1));
-        $('cfgDataFim').value = adicionarDiasISO(dataIni, diarias);
+        $('cfgDataFim').value = adicionarDiasISO(dataIni, Math.max(1, parseNum($('cfgDiasDiario').value, 1)));
       }
     }
 
-    // Sincroniza duração e franquia caso a Data Devolução seja editada manualmente
     function sincronizarPorDataFimManual() {
-      const d1 = parseDataLocal($('cfgDataIni') ? $('cfgDataIni').value : "");
-      const d2 = parseDataLocal($('cfgDataFim') ? $('cfgDataFim').value : "");
+      if (tipoContratoForm === 'proprio') return;
+      const d1 = parseDataLocal($('cfgDataIni').value), d2 = parseDataLocal($('cfgDataFim').value);
       if (!d1 || !d2 || d2 <= d1) return;
-
       const diffDias = Math.round((d2 - d1) / 86400000);
       const livre = $('cfgKmLivre') && $('cfgKmLivre').checked;
-
       if (tipoContratoForm === 'mensal') {
         const mesesEst = Math.max(1, Math.round(diffDias / 30));
         const resto = Math.max(0, diffDias - (mesesEst * 30));
         $('cfgMeses').value = mesesEst;
         $('cfgDiasExtras').value = resto <= 2 ? 0 : resto;
-        if (!livre) {
-          const franqMes = Math.max(0, parseNum($('cfgFranquiaMensal').value, 2000));
-          $('cfgFranquia').value = (mesesEst * franqMes) + parseNum(contrato.franquiaExtra, 0);
-        }
+        if (!livre) $('cfgFranquia').value = (mesesEst * Math.max(0, parseNum($('cfgFranquiaMensal').value, 2000))) + parseNum(contrato.franquiaExtra, 0);
       } else {
         $('cfgDiasDiario').value = Math.max(1, diffDias);
       }
@@ -1944,274 +2139,351 @@
     function carregarCamposAluguel() {
       if (!contrato) return;
       normalizarContrato(contrato);
-      tipoContratoForm = contrato.tipoContrato || "mensal";
+      $('cfgCarro').value = contrato.carro || "";
+      $('cfgPropulsao').value = contrato.propulsao || "flex";
+      $('cfgTanque').value = contrato.tanque || 50;
+      $('cfgBateria').value = contrato.bateriaKwh || 44.1;
+      $('cfgPlaca').value = contrato.placa || "";
+      $('cfgOdoIni').value = contrato.odoIni || 0;
+      $('cfgSeguroAno').value = contrato.seguroAno || 0;
+      $('cfgIpvaAno').value = contrato.ipvaAno || 0;
+      $('cfgManutAno').value = contrato.manutAno || 0;
+      $('cfgDataIni').value = contrato.dataIni || "";
+      $('cfgDataFim').value = contrato.dataFim || "";
+      $('cfgMeses').value = contrato.mesesContrato || 1;
+      $('cfgFranquiaMensal').value = contrato.franquiaMensal || 2000;
+      $('cfgDiasExtras').value = contrato.diasExtras || 0;
+      $('cfgFranquia').value = contrato.franquia || 0;
+      $('cfgKmAnt').value = contrato.kmAnt || 0;
+      $('cfgKmLivre').checked = !!contrato.kmLivre;
 
-      if ($('cfgCarro')) $('cfgCarro').value = contrato.carro || ""; 
-      if ($('cfgTanque')) $('cfgTanque').value = contrato.tanque || 50;
-      if ($('cfgPlaca')) $('cfgPlaca').value = contrato.placa || ""; 
-      if ($('cfgOdoIni')) $('cfgOdoIni').value = contrato.odoIni || 0;
-      if ($('cfgDataIni')) $('cfgDataIni').value = contrato.dataIni || ""; 
-      if ($('cfgDataFim')) $('cfgDataFim').value = contrato.dataFim || "";
-      if ($('cfgMeses')) $('cfgMeses').value = contrato.mesesContrato || 1;
-      if ($('cfgFranquiaMensal')) $('cfgFranquiaMensal').value = contrato.franquiaMensal || 2000;
-      if ($('cfgDiasExtras')) $('cfgDiasExtras').value = contrato.diasExtras || 0;
-      if ($('cfgFranquia')) $('cfgFranquia').value = contrato.franquia || 0; 
-      if ($('cfgKmAnt')) $('cfgKmAnt').value = contrato.kmAnt || 0;
-      if ($('cfgKmLivre')) $('cfgKmLivre').checked = !!contrato.kmLivre;
+      const d1 = parseDataLocal(contrato.dataIni), d2 = parseDataLocal(contrato.dataFim);
+      $('cfgDiasDiario').value = (d1 && d2) ? Math.max(1, Math.round((d2 - d1) / 86400000)) : 5;
 
-      if ($('cfgDiasDiario')) {
-        const d1 = parseDataLocal(contrato.dataIni);
-        const d2 = parseDataLocal(contrato.dataFim);
-        $('cfgDiasDiario').value = (d1 && d2) ? Math.max(1, Math.round((d2 - d1) / 86400000)) : 5;
-      }
-
-      const isMensal = tipoContratoForm === 'mensal';
-      if ($('btnTipoMensal')) {
-        $('btnTipoMensal').className = isMensal
-          ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer"
-          : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
-        $('btnTipoDiario').className = !isMensal
-          ? "px-2.5 py-1 rounded bg-white text-slate-900 shadow cursor-pointer"
-          : "px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
-      }
-      document.querySelectorAll('.campo-mensal').forEach(el => el.classList.toggle('hidden', !isMensal));
-      document.querySelectorAll('.campo-diario').forEach(el => el.classList.toggle('hidden', isMensal));
-      if ($('cfgFranquia')) $('cfgFranquia').disabled = !!contrato.kmLivre;
+      atualizarCamposPropulsao();
+      setTipoContratoForm(contrato.tipoContrato || "mensal");
+      $('cfgFranquia').disabled = !!contrato.kmLivre;
     }
 
     function salvarConfigAluguel(e) {
       e.preventDefault();
-      contrato.carro = $('cfgCarro').value.trim(); 
+      contrato.carro = $('cfgCarro').value.trim();
+      contrato.propulsao = $('cfgPropulsao').value;
       contrato.tanque = parseNum($('cfgTanque').value, 50);
-      contrato.placa = $('cfgPlaca').value.trim().toUpperCase(); 
+      contrato.bateriaKwh = parseNum($('cfgBateria').value, 44.1);
+      contrato.placa = $('cfgPlaca').value.trim().toUpperCase();
       contrato.odoIni = parseNum($('cfgOdoIni').value);
-      contrato.dataIni = $('cfgDataIni').value; 
-      contrato.dataFim = $('cfgDataFim').value;
       contrato.tipoContrato = tipoContratoForm;
-      contrato.kmLivre = !!($('cfgKmLivre') && $('cfgKmLivre').checked);
-      contrato.kmAnt = parseNum($('cfgKmAnt').value, 0);
 
-      if (tipoContratoForm === 'mensal') {
-        contrato.mesesContrato = Math.max(1, parseNum($('cfgMeses').value, 1));
-        contrato.franquiaMensal = Math.max(0, parseNum($('cfgFranquiaMensal').value, 2000));
-        contrato.diasExtras = Math.max(0, parseNum($('cfgDiasExtras').value, 0));
-        contrato.franquia = contrato.kmLivre ? 0 : parseNum($('cfgFranquia').value, contrato.mesesContrato * contrato.franquiaMensal);
+      if (tipoContratoForm === 'proprio') {
+        contrato.seguroAno = parseNum($('cfgSeguroAno').value, 0);
+        contrato.ipvaAno = parseNum($('cfgIpvaAno').value, 0);
+        contrato.manutAno = parseNum($('cfgManutAno').value, 0);
+        contrato.kmLivre = true;
       } else {
-        contrato.mesesContrato = 1;
-        contrato.diasExtras = 0;
-        contrato.franquia = contrato.kmLivre ? 0 : parseNum($('cfgFranquia').value, 0);
+        contrato.dataIni = $('cfgDataIni').value;
+        contrato.dataFim = $('cfgDataFim').value;
+        contrato.kmLivre = !!$('cfgKmLivre').checked;
+        contrato.kmAnt = parseNum($('cfgKmAnt').value, 0);
+        if (tipoContratoForm === 'mensal') {
+          contrato.mesesContrato = Math.max(1, parseNum($('cfgMeses').value, 1));
+          contrato.franquiaMensal = Math.max(0, parseNum($('cfgFranquiaMensal').value, 2000));
+          contrato.diasExtras = Math.max(0, parseNum($('cfgDiasExtras').value, 0));
+          contrato.franquia = contrato.kmLivre ? 0 : parseNum($('cfgFranquia').value, contrato.mesesContrato * contrato.franquiaMensal);
+        } else {
+          contrato.mesesContrato = 1;
+          contrato.diasExtras = 0;
+          contrato.franquia = contrato.kmLivre ? 0 : parseNum($('cfgFranquia').value, 0);
+        }
       }
-      
+
+      if (contrato.propulsao === 'eletrico' && $('inComb')) { $('inComb').value = 'Energia (kWh)'; atualizarRotulosFormComb(); }
+      if (contrato.propulsao === 'hev' && $('inComb')) { $('inComb').value = 'Gasolina'; atualizarRotulosFormComb(); }
+      if (litrosTanque > obterCapacidadePrincipal()) litrosTanque = obterCapacidadePrincipal();
+
       atualizarCacheLocal();
-      enviarPostBackground({ action: "save_config", contrato: contrato, litrosTanque: litrosTanque });
-      alert("Configurações do contrato salvas e sincronizadas na nuvem!");
-      renderUI(); 
+      enviarPostBackground({ action: "save_config", contrato, litrosTanque });
+      alert("Configurações do veículo salvas e sincronizadas na nuvem!");
+      renderUI();
       trocarAba('cockpit');
     }
 
-    function abrirModalRenovar() {
-      $('inRenovMeses').value = 1;
-      $('inRenovKmPorMes').value = contrato.kmLivre ? 0 : parseNum(contrato.franquiaMensal, 2000);
-      $('inRenovDias').value = 1;
-      $('inRenovKmExtra').value = 0;
-      setModoRenovacao(contrato.tipoContrato === 'diario' ? 'dia' : 'mes');
-      toggleModal('modalRenovar', true);
-    }
+    // =========================================================
+    // ABA 3: COMPARADOR DE CARROS & DECISOR DE MODALIDADE
+    // =========================================================
+    function carregarCamposComparador() {
+      const cmp = contrato.comparador;
+      if (!cmp) return;
+      $('cmpKmMes').value = cmp.kmMes;
+      $('cmpGas').value = cmp.gas;
+      $('cmpEta').value = cmp.eta;
+      $('cmpKwh').value = cmp.kwh;
+      $('cmpPctEv').value = cmp.pctEv;
+      $('cmpIsencaoDf').checked = !!cmp.isencaoDf;
 
-    function setModoRenovacao(modo) {
-      modoRenovacao = modo;
-      const isMes = modo === 'mes';
-      $('btnRenovMes').className = isMes ? "flex-1 py-1.5 rounded bg-white text-slate-900 shadow cursor-pointer" : "flex-1 py-1.5 rounded text-slate-400 hover:text-white cursor-pointer";
-      $('btnRenovDia').className = !isMes ? "flex-1 py-1.5 rounded bg-white text-slate-900 shadow cursor-pointer" : "flex-1 py-1.5 rounded text-slate-400 hover:text-white cursor-pointer";
-      $('secRenovMes').classList.toggle('hidden', !isMes);
-      $('secRenovDia').classList.toggle('hidden', isMes);
-      atualizarPreviewRenovacao();
-    }
+      $('modAlugMensal').value = cmp.alug.mensal;
+      $('modAlugFranq').value = cmp.alug.franq;
+      $('modAlugTaxaKm').value = cmp.alug.taxaKm;
+      $('modAlugEntrada').value = cmp.alug.entrada;
 
-    function setQtdRenovMes(q) {
-      $('inRenovMeses').value = q;
-      atualizarPreviewRenovacao();
-    }
+      $('modAssMensal').value = cmp.ass.mensal;
+      $('modAssFranq').value = cmp.ass.franq;
+      $('modAssTaxaKm').value = cmp.ass.taxaKm;
+      $('modAssEntrada').value = cmp.ass.entrada;
 
-    function setQtdRenovDia(q) {
-      $('inRenovDias').value = q;
-      atualizarPreviewRenovacao();
-    }
+      $('modFinEntrada').value = cmp.fin.entrada;
+      $('modFinParcelas').value = cmp.fin.parcelas;
+      $('modFinJuros').value = cmp.fin.juros;
+      $('modFinDoc').value = cmp.fin.doc;
 
-    function aplicarKmProporcionalDiaria() {
-      const dias = Math.max(1, parseNum($('inRenovDias').value, 1));
-      const baseMes = parseNum(contrato.franquiaMensal, 2000);
-      $('inRenovKmExtra').value = Math.round((baseMes / 30) * dias);
-      atualizarPreviewRenovacao();
-    }
-
-    function atualizarPreviewRenovacao() {
-      let diasAdd = 0;
-      let kmAdd = 0;
-
-      if (modoRenovacao === 'mes') {
-        const meses = Math.max(1, parseNum($('inRenovMeses').value, 1));
-        const kmMes = Math.max(0, parseNum($('inRenovKmPorMes').value, 0));
-        diasAdd = meses * 30;
-        kmAdd = contrato.kmLivre ? 0 : meses * kmMes;
-      } else {
-        const dias = Math.max(1, parseNum($('inRenovDias').value, 1));
-        const kmExt = Math.max(0, parseNum($('inRenovKmExtra').value, 0));
-        diasAdd = dias;
-        kmAdd = contrato.kmLivre ? 0 : kmExt;
+      const sel = $('cmpCarroModalidade');
+      if (sel) {
+        sel.innerHTML = cmp.carros.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+        sel.value = cmp.carros.some(c => c.id === cmp.carroModId) ? cmp.carroModId : cmp.carros[0].id;
       }
-
-      const novaDataFim = adicionarDiasISO(contrato.dataFim, diasAdd);
-      const novaFranquia = contrato.kmLivre ? 0 : parseNum(contrato.franquia, 0) + kmAdd;
-
-      $('prevRenovData').innerText = `${formatarDataBR(novaDataFim)} (+${diasAdd}d)`;
-      $('prevRenovFranquia').innerText = contrato.kmLivre ? "KM Livre (∞)" : `${novaFranquia.toLocaleString('pt-BR')} km (+${kmAdd.toLocaleString('pt-BR')})`;
-      $('prevRenovCarro').innerText = `${contrato.carro} ${contrato.placa ? '• ' + contrato.placa : ''}`;
     }
 
-    function confirmarRenovacao(e) {
+    function puxarKmRealParaComparador() {
+      $('cmpKmMes').value = Math.max(500, Math.round((ritmoMedioGlobal * 30) / 50) * 50);
+      salvarERenderComparador();
+    }
+
+    function aplicarTaxaZeroFinanc() {
+      $('modFinJuros').value = "0.00";
+      salvarERenderComparador();
+    }
+
+    function aplicarPropostaPadraoCarro() {
+      const cmp = contrato.comparador;
+      const c = cmp.carros.find(x => x.id === $('cmpCarroModalidade').value);
+      if (!c || !c.finPadrao) return;
+      $('modFinEntrada').value = Math.round(c.preco * (c.finPadrao.entradaPct / 100));
+      $('modFinParcelas').value = c.finPadrao.parcelas;
+      $('modFinJuros').value = c.finPadrao.juros;
+      salvarERenderComparador();
+    }
+
+    function selecionarCarroNoDecisor(id) {
+      $('cmpCarroModalidade').value = id;
+      const c = contrato.comparador.carros.find(x => x.id === id);
+      if (c && c.finPadrao) {
+        $('modFinEntrada').value = Math.round(c.preco * (c.finPadrao.entradaPct / 100));
+        $('modFinParcelas').value = c.finPadrao.parcelas;
+        $('modFinJuros').value = c.finPadrao.juros;
+      }
+      salvarERenderComparador();
+      const sec = $('secDecisorModalidade');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function aoTrocarCarroModalidade() {
+      const c = contrato.comparador.carros.find(x => x.id === $('cmpCarroModalidade').value);
+      if (c && c.finPadrao) {
+        $('modFinEntrada').value = Math.round(c.preco * (c.finPadrao.entradaPct / 100));
+        $('modFinParcelas').value = c.finPadrao.parcelas;
+        $('modFinJuros').value = c.finPadrao.juros;
+      }
+      salvarERenderComparador();
+    }
+
+    function resetarPresetsCarros() {
+      if (!confirm("Restaurar os preços e consumos de referência dos 7 carros?")) return;
+      contrato.comparador.carros = criarPresetsCarrosPadrao();
+      carregarCamposComparador();
+      salvarERenderComparador();
+    }
+
+    function abrirModalEditarCarroCmp(id) {
+      const c = contrato.comparador.carros.find(x => x.id === id);
+      if (!c) return;
+      $('editCmpId').value = c.id;
+      $('tituloEditCmp').innerText = `Editar: ${c.nome}`;
+      $('editCmpNome').value = c.nome;
+      $('editCmpPreco').value = c.preco;
+      $('editCmpSeguro').value = c.seguroAno;
+      $('editCmpManut').value = c.manutAno;
+      $('editCmpEvRange').value = c.evRange || 0;
+      $('editCmpKwh').value = c.kmKwh || 0;
+      $('editCmpEta').value = c.kmLEta || 0;
+      $('editCmpGas').value = c.kmLGas || 0;
+
+      const semTomada = c.tipo === 'flex' || c.tipo === 'hev';
+      $('wrapEditCmpEvRange').classList.toggle('hidden', semTomada);
+      $('wrapEditCmpKwh').classList.toggle('hidden', semTomada);
+      $('wrapEditCmpEta').classList.toggle('hidden', c.tipo === 'eletrico');
+      $('wrapEditCmpGas').classList.toggle('hidden', c.tipo === 'eletrico');
+      toggleModal('modalEditarCarroCmp', true);
+    }
+
+    function salvarEdicaoCarroCmp(e) {
       e.preventDefault();
-      let diasAdd = 0;
-      let kmAdd = 0;
-      let qtd = 1;
+      const c = contrato.comparador.carros.find(x => x.id === $('editCmpId').value);
+      if (!c) return;
+      c.nome = $('editCmpNome').value.trim();
+      c.preco = parseNum($('editCmpPreco').value, c.preco);
+      c.seguroAno = parseNum($('editCmpSeguro').value, c.seguroAno);
+      c.manutAno = parseNum($('editCmpManut').value, c.manutAno);
+      if (c.tipo !== 'flex' && c.tipo !== 'hev') {
+        c.evRange = parseNum($('editCmpEvRange').value, c.evRange);
+        c.kmKwh = parseNum($('editCmpKwh').value, c.kmKwh);
+      }
+      if (c.tipo !== 'eletrico') {
+        c.kmLEta = parseNum($('editCmpEta').value, c.kmLEta);
+        c.kmLGas = parseNum($('editCmpGas').value, c.kmLGas);
+      }
+      toggleModal('modalEditarCarroCmp', false);
+      carregarCamposComparador();
+      salvarERenderComparador();
+    }
 
-      if (modoRenovacao === 'mes') {
-        qtd = Math.max(1, parseNum($('inRenovMeses').value, 1));
-        const kmMes = Math.max(0, parseNum($('inRenovKmPorMes').value, 0));
-        diasAdd = qtd * 30;
-        kmAdd = contrato.kmLivre ? 0 : qtd * kmMes;
+    function calcularMetricasCarro(c, cmp) {
+      const kmMes = Math.max(100, parseNum(cmp.kmMes, 2000));
+      const kmDia = kmMes / 30;
+      let energiaMes = 0, custoKmEnergia = 0, detalheFonte = "";
 
-        contrato.tipoContrato = "mensal";
-        contrato.mesesContrato = parseNum(contrato.mesesContrato, 1) + qtd;
-        if (kmMes > 0) contrato.franquiaMensal = kmMes;
+      if (c.tipo === 'eletrico') {
+        custoKmEnergia = cmp.kwh / Math.max(1, c.kmKwh);
+        energiaMes = kmMes * custoKmEnergia;
+        detalheFonte = `⚡ ${c.kmKwh} km/kWh (${c.evRange} km)`;
+      } else if (c.tipo === 'flex' || c.tipo === 'hev') {
+        const temEta = parseNum(c.kmLEta, 0) > 0;
+        const cGas = cmp.gas / Math.max(1, parseNum(c.kmLGas, 12));
+        const cEta = temEta ? (cmp.eta / c.kmLEta) : Infinity;
+        const usaEta = cEta < cGas;
+        custoKmEnergia = usaEta ? cEta : cGas;
+        energiaMes = kmMes * custoKmEnergia;
+        const prefixo = c.tipo === 'hev' ? '🔋 HEV • ' : '⛽ ';
+        detalheFonte = usaEta ? `${prefixo}Etanol (${c.kmLEta} km/L)` : `${prefixo}Gasolina (${c.kmLGas} km/L)`;
       } else {
-        qtd = Math.max(1, parseNum($('inRenovDias').value, 1));
-        const kmExt = Math.max(0, parseNum($('inRenovKmExtra').value, 0));
-        diasAdd = qtd;
-        kmAdd = contrato.kmLivre ? 0 : kmExt;
-
-        contrato.diasExtras = parseNum(contrato.diasExtras, 0) + qtd;
-        contrato.franquiaExtra = parseNum(contrato.franquiaExtra, 0) + kmAdd;
+        // Híbrido Plug-in Flex
+        const maxEvPorBateria = Math.min(1, parseNum(c.evRange, 50) / Math.max(1, kmDia));
+        const pctEvReal = Math.min(parseNum(cmp.pctEv, 70) / 100, maxEvPorBateria);
+        const cEv = cmp.kwh / Math.max(1, c.kmKwh);
+        const cEta = parseNum(c.kmLEta, 0) > 0 ? (cmp.eta / c.kmLEta) : Infinity;
+        const cGas = cmp.gas / Math.max(1, c.kmLGas);
+        const usaEta = cEta < cGas;
+        const cComb = usaEta ? cEta : cGas;
+        custoKmEnergia = (pctEvReal * cEv) + ((1 - pctEvReal) * cComb);
+        energiaMes = kmMes * custoKmEnergia;
+        const pEv = Math.round(pctEvReal * 100);
+        detalheFonte = `⚡${pEv}% EV + ${100 - pEv}% ${usaEta ? 'Eta' : 'Gas'}`;
       }
 
-      contrato.dataFim = adicionarDiasISO(contrato.dataFim, diasAdd);
-      if (!contrato.kmLivre) {
-        contrato.franquia = parseNum(contrato.franquia, 0) + kmAdd;
-      }
+      const isento = cmp.isencaoDf && c.tipo !== 'flex';
+      const ipvaAno = isento ? 0 : c.preco * (parseNum(c.ipvaPct, 3) / 100);
+      const licencAno = 135;
+      const fixoMes = (ipvaAno + parseNum(c.seguroAno) + parseNum(c.manutAno) + licencAno) / 12;
+      const totalOperMes = energiaMes + fixoMes;
 
-      if (!Array.isArray(contrato.renovacoes)) contrato.renovacoes = [];
-      contrato.renovacoes.unshift({
-        data: new Date().toISOString(),
-        tipo: modoRenovacao,
-        qtd: qtd,
-        diasAdd: diasAdd,
-        kmAdd: kmAdd,
-        novaDataFim: contrato.dataFim
-      });
+      return { ...c, energiaMes, custoKmEnergia, detalheFonte, isento, ipvaAno, fixoMes, totalOperMes };
+    }
+
+    function salvarERenderComparador() {
+      const cmp = contrato.comparador;
+      cmp.kmMes = parseNum($('cmpKmMes').value, 2000);
+      cmp.gas = parseNum($('cmpGas').value, 6.19);
+      cmp.eta = parseNum($('cmpEta').value, 4.49);
+      cmp.kwh = parseNum($('cmpKwh').value, 1.14);
+      cmp.pctEv = parseNum($('cmpPctEv').value, 70);
+      cmp.isencaoDf = !!$('cmpIsencaoDf').checked;
+      if ($('cmpCarroModalidade') && $('cmpCarroModalidade').value) cmp.carroModId = $('cmpCarroModalidade').value;
+
+      cmp.alug = { mensal: parseNum($('modAlugMensal').value), franq: parseNum($('modAlugFranq').value), taxaKm: parseNum($('modAlugTaxaKm').value, 1.10), entrada: parseNum($('modAlugEntrada').value) };
+      cmp.ass = { mensal: parseNum($('modAssMensal').value), franq: parseNum($('modAssFranq').value), taxaKm: parseNum($('modAssTaxaKm').value, 1.10), entrada: parseNum($('modAssEntrada').value) };
+      cmp.fin = { entrada: parseNum($('modFinEntrada').value), parcelas: Math.max(1, parseNum($('modFinParcelas').value, 48)), juros: Math.max(0, parseNum($('modFinJuros').value, 0)), doc: parseNum($('modFinDoc').value) };
 
       atualizarCacheLocal();
-      enviarPostBackground({ action: "save_config", contrato: contrato, litrosTanque: litrosTanque });
-      toggleModal('modalRenovar', false);
-      carregarCamposAluguel();
-      renderUI();
-      alert(`✅ Renovação confirmada com o mesmo veículo!\nNovo prazo: ${formatarDataBR(contrato.dataFim)} (+${diasAdd} dias).`);
+      renderComparador();
+
+      clearTimeout(syncCmpTimer);
+      syncCmpTimer = setTimeout(() => {
+        enviarPostBackground({ action: "save_config", contrato, litrosTanque });
+      }, 1200);
     }
 
-    function desfazerRenovacao(idx) {
-      const rv = contrato.renovacoes && contrato.renovacoes[idx];
-      if (!rv) return;
-      if (!confirm("Desfazer esta renovação e reverter prazo e franquia?")) return;
+    function renderComparador() {
+      const cmp = contrato.comparador;
+      if (!cmp) return;
 
-      contrato.dataFim = adicionarDiasISO(contrato.dataFim, -rv.diasAdd);
-      if (!contrato.kmLivre) {
-        contrato.franquia = Math.max(0, parseNum(contrato.franquia, 0) - rv.kmAdd);
-      }
-      if (rv.tipo === 'mes') {
-        contrato.mesesContrato = Math.max(1, parseNum(contrato.mesesContrato, 1) - rv.qtd);
-      } else {
-        contrato.diasExtras = Math.max(0, parseNum(contrato.diasExtras, 0) - rv.qtd);
-        contrato.franquiaExtra = Math.max(0, parseNum(contrato.franquiaExtra, 0) - rv.kmAdd);
-      }
+      $('lblCmpPctEv').innerText = `${cmp.pctEv}%`;
+      $('cmpKmDiaInfo').innerText = `Média: ~${Math.round(cmp.kmMes / 30)} km/dia`;
 
-      contrato.renovacoes.splice(idx, 1);
-      atualizarCacheLocal();
-      enviarPostBackground({ action: "save_config", contrato: contrato, litrosTanque: litrosTanque });
-      carregarCamposAluguel();
-      renderUI();
-    }
+      const resultados = cmp.carros.map(c => calcularMetricasCarro(c, cmp));
+      const menorOper = Math.min(...resultados.map(r => r.totalOperMes));
+      const baseNivus = resultados.find(r => r.id === 'nivus') || resultados[0];
 
-    function confirmarTrocaCarro(e) {
-      e.preventDefault();
-      const odoFinal = parseNum($('trocaOdoDevolucao').value);
-      const kmRodado = Math.max(0, odoFinal - parseNum(contrato.odoIni));
-      
-      contrato.kmAnt = parseNum(contrato.kmAnt, 0) + kmRodado;
-      contrato.carro = $('trocaNovoCarro').value.trim();
-      if ($('trocaNovoPlaca') && $('trocaNovoPlaca').value.trim()) {
-        contrato.placa = $('trocaNovoPlaca').value.trim().toUpperCase();
-      }
-      contrato.odoIni = parseNum($('trocaNovoOdo').value);
-      contrato.tanque = parseNum($('trocaNovoTanque').value, 50);
-      
-      litrosTanque = contrato.tanque;
-      atualizarCacheLocal();
-      enviarPostBackground({ action: "save_config", contrato: contrato, litrosTanque: litrosTanque });
-      
-      if ($('inOdo')) $('inOdo').value = contrato.odoIni;
-      if ($('trocaOdoDevolucao')) $('trocaOdoDevolucao').value = contrato.odoIni;
-      
-      alert(`Troca Realizada com Sucesso!\n+${kmRodado.toLocaleString('pt-BR')} km rodados no carro anterior foram transferidos para a franquia contínua.`);
-      toggleModal('modalTroca', false);
-      carregarCamposAluguel();
-      renderUI(); 
-      trocarAba('cockpit');
-    }
+      // 1. Cards dos 7 carros
+      $('gridCarrosComparar').innerHTML = resultados.map(r => {
+        const venceu = Math.abs(r.totalOperMes - menorOper) < 0.01;
+        const selecionado = r.id === cmp.carroModId;
+        const econMes = baseNivus ? (baseNivus.totalOperMes - r.totalOperMes) : 0;
+        const econTag = r.id === baseNivus.id
+          ? `<span class="text-[9px] text-slate-400">Base (Nivus Highline)</span>`
+          : (econMes > 0
+              ? `<span class="text-[10px] font-bold text-emerald-400">-R$ ${fmtBRL0(econMes)}/mês vs Highline</span>`
+              : `<span class="text-[10px] font-bold text-rose-400">+R$ ${fmtBRL0(Math.abs(econMes))}/mês vs Highline</span>`);
 
-    function restaurarApi() { $('cfgApiUrl').value = SCRIPT_URL_PADRAO; }
-    
-    function salvarApi() {
-      const v = $('cfgApiUrl').value.trim();
-      if (v) { 
-        API_URL = v; 
-        localStorage.setItem("CCMV_API_URL", v); 
-        toggleModal('modalConfig', false); 
-        carregarNuvem(); 
-      }
-    }
-    
-    async function testarApi() {
-      const statusBox = $('statusTesteApi');
-      statusBox.classList.remove('hidden');
-      statusBox.className = "text-[10px] font-num p-2 rounded mt-2 bg-amber-500/10 text-amber-400";
-      statusBox.innerText = "Testando leitura e permissão...";
+        return `
+          <div class="glass p-3.5 ${venceu ? 'border-emerald-500/40 bg-emerald-500/[0.04]' : (selecionado ? 'border-cyan-500/40' : '')} space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-xs sm:text-sm font-extrabold text-white">${r.nome}</h3>
+                  ${venceu ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[8px] font-num font-bold">🏆 MENOR CUSTO</span>' : ''}
+                </div>
+                <p class="text-[9px] text-slate-400 font-num mt-0.5">${r.tag} • <b class="text-white">R$ ${fmtBRL0(r.preco)}</b></p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="selecionarCarroNoDecisor('${r.id}')" class="px-2 py-1 rounded ${selecionado ? 'bg-cyan-500 text-slate-950' : 'bg-white/10 hover:bg-white/20 text-cyan-300'} text-[9px] font-num font-bold cursor-pointer">
+                  ${selecionado ? 'No Decisor' : 'Simular'}
+                </button>
+                <button type="button" onclick="abrirModalEditarCarroCmp('${r.id}')" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer">✏️</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 font-num text-center">
+              <div class="p-1.5 rounded-lg bg-black/30 border border-white/5">
+                <span class="text-[8px] uppercase text-slate-400 block">Energia/Mês</span>
+                <b class="text-xs text-cyan-400">R$ ${fmtBRL0(r.energiaMes)}</b>
+                <span class="text-[8px] text-slate-400 block">R$ ${r.custoKmEnergia.toFixed(2)}/km</span>
+              </div>
+              <div class="p-1.5 rounded-lg bg-black/30 border border-white/5">
+                <span class="text-[8px] uppercase text-slate-400 block">Fixos/Mês</span>
+                <b class="text-xs text-white">R$ ${fmtBRL0(r.fixoMes)}</b>
+                <span class="text-[8px] ${r.isento ? 'text-emerald-400' : 'text-slate-400'} block">${r.isento ? 'IPVA DF 0%' : 'IPVA ' + r.ipvaPct + '%'}</span>
+              </div>
+              <div class="p-1.5 rounded-lg bg-black/30 border border-white/5">
+                <span class="text-[8px] uppercase text-slate-400 block">Total/Mês</span>
+                <b class="text-xs ${venceu ? 'text-emerald-400' : 'text-white'}">R$ ${fmtBRL0(r.totalOperMes)}</b>
+                <span class="text-[8px] text-slate-400 block">R$ ${(r.totalOperMes / Math.max(1, cmp.kmMes)).toFixed(2)}/km</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-white/5 font-num">
+              <span class="text-[9px] text-cyan-300">${r.detalheFonte}</span>
+              ${econTag}
+            </div>
+          </div>`;
+      }).join('');
+
+      // 2. Gráfico Comparativo Empilhado
       try {
-        const res = await fetch(`${$('cfgApiUrl').value}?action=read&_t=${Date.now()}`);
-        const json = await res.json();
-        statusBox.className = "text-[10px] font-num p-2 rounded mt-2 bg-emerald-500/10 text-emerald-400"; 
-        statusBox.innerText = "✅ Conectado! Nuvem operacional."; 
-      } catch (e) { 
-        statusBox.className = "text-[10px] font-num p-2 rounded mt-2 bg-rose-500/10 text-rose-400"; 
-        statusBox.innerText = "❌ Erro de permissão ou URL inválida."; 
-      }
-    }
-
-    function setTheme(t) {
-      if (t === 'light') { 
-        document.documentElement.classList.replace('theme-dark', 'theme-light'); 
-      } else { 
-        document.documentElement.classList.replace('theme-light', 'theme-dark'); 
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      if ($('cfgApiUrl')) $('cfgApiUrl').value = API_URL;
-      const ultOdo = telemetria.length > 0 ? parseNum(telemetria[0].Odometro) : parseNum(contrato.odoIni);
-      if ($('inOdo')) $('inOdo').value = ultOdo;
-      if ($('trocaOdoDevolucao')) $('trocaOdoDevolucao').value = ultOdo;
-      carregarCamposAluguel();
-      renderUI();
-      carregarNuvem();
-    });
-  </script>
-</body>
-</html>
+        const canvas = $('graficoComparador');
+        if (canvas && typeof Chart !== 'undefined') {
+          if (chartCmpInst) { chartCmpInst.destroy(); chartCmpInst = null; }
+          const ordenados = resultados.slice().sort((a, b) => a.totalOperMes - b.totalOperMes);
+          chartCmpInst = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: ordenados.map(r => r.nome.replace('DM-i Flex', '').replace('1.0 TSI', '').replace('Hybrid (Topo)', 'HEV').replace('VW ', '').replace('BYD ', '').replace('BAIC ', '').replace('GAC ', '').trim()),
+              datasets: [
+                { label: 'Energia / Combustível (R$/mês)', data: ordenados.map(r => Math.round(r.energiaMes)), backgroundColor: '#00C8FF', borderRadius: 4 },
+                { label: 'Fixos (Seguro + IPVA + Manut.)', data: ordenados.map(r => Math.round(r.fixoMes)), backgroundColor: 'rgba(16, 185, 129, 0.55)', borderRadius: 4 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, resizeDelay: 200,
+              plugins: { legend: { labels: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 }, boxWidth: 12 } } },
+              scales: {
+                x: { stacked: true, ticks: { color: '#CBD5E1', font: { family: 'JetBrains Mono', size: 9 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 9 } }, grid: { color: 'rgba
